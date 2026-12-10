@@ -1,0 +1,40 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Sensitive data
+.env
+.env.*
+!.env.example
+
+# Student data and attendance
+app/data/
+app/dataset/
+app/exports/
+
+# IDE
+.vscode/
+.idea/
+.vs/
+
+# Logs
+*.log
+
+# Docker image archive
+blobs/
+index.json
+manifest.json
+oci-layout
+
+# OS
+.DS_Store
+Thumbs.db
+app/trainer.yml
+app/label_map.json
+
+# Unused container weight stubs / LFS pointer
+root/
+.gitattributes

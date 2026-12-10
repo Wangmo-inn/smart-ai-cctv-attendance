@@ -1,0 +1,12 @@
+.git
+.gitignore
+blobs
+index.json
+manifest.json
+oci-layout
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.venv
+*.log

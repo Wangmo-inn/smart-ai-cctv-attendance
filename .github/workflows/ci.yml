@@ -1,0 +1,33 @@
+name: Smart Attendance CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0
+          pip install -r app/requirements-docker.txt
+
+      - name: Syntax check Python modules
+        run: |
+          python -m py_compile app/db_adapter.py app/database.py app/security.py app/camera_manager.py app/face_engine.py app/attendance_flusher.py app/server.py app/camera_agent.py app/migrate_sqlite_to_postgres.py
+
+      - name: Run automated E2E suite
+        env:
+          ALLOW_DEV_TOKEN_PREVIEW: "true"
+        run: |
+          python app/tests_e2e.py

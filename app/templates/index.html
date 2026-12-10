@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart AI CCTV Attendance System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @keyframes pulse-fast {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.1); }
+    }
+    .pulse-dot { animation: pulse-fast 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[120] space-y-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. PUBLIC LANDING PAGE & MULTI-ROLE AUTH PORTAL                       -->
+  <!-- ===================================================================== -->
+  <div id="landing-view" class="min-h-screen flex flex-col">
+    <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+            <i class="fa-solid fa-video text-white text-lg"></i>
+          </div>
+          <div>
+            <span class="font-bold text-lg text-white tracking-tight">Smart Attendance AI</span>
+            <span class="hidden sm:inline-block ml-2 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Cloud Multi-User</span>
+          </div>
+        </div>
+        <nav class="hidden md:flex items-center space-x-6 text-sm text-slate-300">
+          <a href="#features-section" class="hover:text-white transition">Features</a>
+          <a href="#about-section" class="hover:text-white transition">About</a>
+          <button onclick="switchAuthCard('signin')" class="hover:text-white transition font-medium">Sign In</button>
+          <button onclick="switchAuthCard('student-reg')" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Get Started</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- HERO + AUTHENTICATION HUB -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div class="lg:col-span-6 space-y-6 pt-2">
+        <div class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+          <i class="fa-solid fa-shield-halved mr-2"></i> Role-Based AI Facial Recognition Attendance
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+          Automated Classroom Attendance, <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-emerald-400">Fully Website-Controlled</span>
+        </h1>
+        <p class="text-slate-400 text-base sm:text-lg leading-relaxed">
+          Manage classes, timetables, live webcam or campus CCTV recognition, and monthly Excel reports from any browser — with dedicated portals for <strong>Administrators</strong>, <strong>Teachers</strong>, and <strong>Students</strong>.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <button onclick="switchAuthCard('signin', 'admin')" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500/60 text-left transition">
+            <div class="text-indigo-400 text-lg mb-1"><i class="fa-solid fa-user-shield"></i></div>
+            <div class="text-sm font-bold text-white">Admin Login</div>
+            <div class="text-[11px] text-slate-400">Approvals, setup &amp; reports</div>
+          </button>
+          <button onclick="switchAuthCard('teacher-reg')" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/60 text-left transition">
+            <div class="text-emerald-400 text-lg mb-1"><i class="fa-solid fa-chalkboard-user"></i></div>
+            <div class="text-sm font-bold text-white">Teacher Portal</div>
+            <div class="text-[11px] text-slate-400">Register &amp; request approval</div>
+          </button>
+          <button onclick="switchAuthCard('student-reg')" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500/60 text-left transition">
+            <div class="text-blue-400 text-lg mb-1"><i class="fa-solid fa-user-graduate"></i></div>
+            <div class="text-sm font-bold text-white">Student Portal</div>
+            <div class="text-[11px] text-slate-400">Track personal attendance</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- AUTH CARD -->
+      <div class="lg:col-span-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+          <!-- Auth Mode Tabs -->
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 mb-5">
+            <button onclick="switchAuthCard('signin')" id="auth-tab-signin" class="py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Sign In</button>
+            <button onclick="switchAuthCard('student-reg')" id="auth-tab-student-reg" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Student Sign Up</button>
+            <button onclick="switchAuthCard('teacher-reg')" id="auth-tab-teacher-reg" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Teacher Sign Up</button>
+          </div>
+
+          <!-- 1. SIGN IN FORM -->
+          <form id="landing-signin-form" onsubmit="handleLandingSignIn(event)" class="space-y-4">
+            <div id="signin-role-hint" class="hidden text-xs bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 p-2.5 rounded-lg">
+              Sign in with your Administrator credentials to manage teachers, classes, and system settings.
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Email, Username, Roll No, or Employee ID</label>
+              <input type="text" id="login-identifier" required placeholder="e.g. admin or student@college.edu" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Password</label>
+              <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div id="login-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300"></div>
+            <div id="login-pending-box" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200">
+              <i class="fa-solid fa-clock mr-1.5 text-amber-400"></i>
+              <span id="login-pending-text">Pending Admin approval.</span>
+            </div>
+            <button type="submit" id="btn-login-submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition shadow-lg shadow-indigo-600/25">
+              Sign In to Portal
+            </button>
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+              <button type="button" onclick="openModal('modal-forgot-password')" class="hover:text-indigo-400 underline">Forgot Password?</button>
+              <button type="button" onclick="openModal('modal-verify-email')" class="hover:text-emerald-400 underline">Verify Email Token</button>
+            </div>
+          </form>
+
+          <!-- 2. STUDENT REGISTRATION FORM -->
+          <form id="landing-student-reg-form" onsubmit="handleStudentSelfRegister(event)" class="hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Full Name *</label>
+                <input type="text" id="stu-reg-name" required placeholder="Alex Johnson" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Roll Number *</label>
+                <input type="text" id="stu-reg-roll" required placeholder="CS2026-01" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Email *</label>
+                <input type="email" id="stu-reg-email" required placeholder="alex@college.edu" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Phone Number</label>
+                <input type="tel" id="stu-reg-phone" placeholder="+91 9876543210" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Department</label>
+                <select id="stu-reg-dept" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Semester / Class</label>
+                <select id="stu-reg-sem" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200">
+                  <option>Sem 1</option><option>Sem 2</option><option>Sem 3</option><option>Sem 4</option>
+                  <option>Sem 5</option><option>Sem 6</option><option>Sem 7</option><option>Sem 8</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Password *</label>
+                <input type="password" id="stu-reg-pw" required minlength="6" placeholder="Min 6 chars" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Confirm Password *</label>
+                <input type="password" id="stu-reg-cpw" required minlength="6" placeholder="Repeat password" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+            </div>
+            <div id="stu-reg-msg" class="hidden p-2.5 rounded-xl text-xs border"></div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition">
+              Register Student Account
+            </button>
+          </form>
+
+          <!-- 3. TEACHER REGISTRATION FORM -->
+          <form id="landing-teacher-reg-form" onsubmit="handleTeacherSelfRegister(event)" class="hidden space-y-3">
+            <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-200">
+              <i class="fa-solid fa-info-circle mr-1 text-amber-400"></i>
+              New teacher accounts require <strong>Admin approval</strong> before accessing class attendance controls.
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Full Name *</label>
+                <input type="text" id="tch-reg-name" required placeholder="Dr. Priya Sharma" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Employee ID *</label>
+                <input type="text" id="tch-reg-empid" required placeholder="FAC-104" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Email *</label>
+                <input type="email" id="tch-reg-email" required placeholder="priya@college.edu" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Phone Number</label>
+                <input type="tel" id="tch-reg-phone" placeholder="+91 9876543210" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Department</label>
+              <select id="tch-reg-dept" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200"></select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Password *</label>
+                <input type="password" id="tch-reg-pw" required minlength="6" placeholder="Min 6 chars" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Confirm Password *</label>
+                <input type="password" id="tch-reg-cpw" required minlength="6" placeholder="Repeat password" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              </div>
+            </div>
+            <div id="tch-reg-msg" class="hidden p-2.5 rounded-xl text-xs border"></div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+              Submit Teacher Registration
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features-section" class="bg-slate-900/50 border-t border-slate-800/80 py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl font-bold text-white text-center mb-8">Platform Capabilities</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-camera"></i></div>
+            <h3 class="font-bold text-white">Cloud + Campus Camera Gateway</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Use browser HTTPS webcams directly or connect private campus RTSP CCTV streams through a secure local gateway agent without exposing credentials.</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-users-gear"></i></div>
+            <h3 class="font-bold text-white">Strict Role-Based Access</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Admins approve teachers and assign timetables; teachers control attendance for their assigned classes; students track their own personal records.</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-file-excel"></i></div>
+            <h3 class="font-bold text-white">Automated Monthly Excel &amp; Flush</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Real-time subject-wise attendance tracking, styled `.xlsx` report generation, and 30-day archive flushing backed by persistent database storage.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about-section" class="border-t border-slate-800/80 py-10 text-center px-4">
+      <div class="max-w-3xl mx-auto space-y-2">
+        <h3 class="text-lg font-bold text-white">About Smart Attendance AI</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Built with Flask, OpenCV LBPH facial recognition, PostgreSQL/SQLite persistence, and role-authenticated web dashboards so institutions can operate attendance end-to-end from the browser.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. AUTHENTICATED MULTI-ROLE WORKSPACE                                 -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex-col">
+    <header class="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center">
+            <i class="fa-solid fa-video text-white text-sm"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h1 class="font-bold text-base text-white">Smart Attendance AI</h1>
+              <span id="header-role-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">USER</span>
+            </div>
+            <p id="header-subtext" class="text-[11px] text-slate-400 hidden sm:block">Cloud Attendance Workspace</p>
+          </div>
+        </div>
+
+        <!-- Role-Aware Desktop Tabs -->
+        <nav id="desktop-nav" class="hidden lg:flex items-center space-x-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800 overflow-x-auto"></nav>
+
+        <div class="flex items-center space-x-3">
+          <div class="text-right hidden sm:block">
+            <div id="nav-user-name" class="text-sm font-semibold text-slate-200">User</div>
+            <div id="nav-user-meta" class="text-[11px] text-indigo-400 font-mono">Role</div>
+          </div>
+          <button onclick="handleLogout()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-xs font-semibold transition" title="Sign Out">
+            <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Sign Out
+          </button>
+        </div>
+      </div>
+      <!-- Mobile Nav -->
+      <div id="mobile-nav" class="lg:hidden bg-slate-900 border-t border-slate-800 px-3 py-2 flex items-center gap-2 overflow-x-auto text-xs"></div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+      <!-- KPI BAR (Admin / Teacher) -->
+      <div id="kpi-bar" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-medium text-slate-400 uppercase">Students</p>
+            <h3 id="stat-total-students" class="text-2xl font-bold text-white mt-1">0</h3>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-lg"><i class="fa-solid fa-graduation-cap"></i></div>
+        </div>
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-medium text-slate-400 uppercase">Present Today</p>
+            <h3 id="stat-present-today" class="text-2xl font-bold text-emerald-400 mt-1">0</h3>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg"><i class="fa-solid fa-user-check"></i></div>
+        </div>
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-medium text-slate-400 uppercase">Attendance Rate</p>
+            <h3 id="stat-attendance-rate" class="text-2xl font-bold text-indigo-400 mt-1">0.0%</h3>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-lg"><i class="fa-solid fa-chart-pie"></i></div>
+        </div>
+        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 flex items-center justify-between">
+          <div>
+            <p id="stat-4-label" class="text-[11px] font-medium text-slate-400 uppercase">Pending Approvals</p>
+            <h3 id="stat-4-value" class="text-2xl font-bold text-amber-400 mt-1">0</h3>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-lg"><i class="fa-solid fa-user-clock"></i></div>
+        </div>
+      </div>
+
+      <!-- ================= TEACHER OVERVIEW & TIMETABLE TAB ================= -->
+      <section id="view-teacher-home" class="tab-view hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="text-base font-bold text-white flex items-center"><i class="fa-solid fa-id-badge text-indigo-400 mr-2"></i> Teacher Profile</h3>
+            <div class="text-xs space-y-1.5 text-slate-300">
+              <div><span class="text-slate-500">Name:</span> <strong id="tch-prof-name">-</strong></div>
+              <div><span class="text-slate-500">Employee ID:</span> <span id="tch-prof-empid" class="font-mono text-indigo-300">-</span></div>
+              <div><span class="text-slate-500">Department:</span> <span id="tch-prof-dept">-</span></div>
+              <div><span class="text-slate-500">Email:</span> <span id="tch-prof-email">-</span></div>
+            </div>
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="text-[11px] text-slate-400 uppercase font-semibold">Assigned Classes</div>
+              <div id="tch-assigned-classes" class="flex flex-wrap gap-1.5"></div>
+              <div class="text-[11px] text-slate-400 uppercase font-semibold pt-1">Assigned Subjects</div>
+              <div id="tch-assigned-subjects" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white flex items-center"><i class="fa-solid fa-calendar-days text-emerald-400 mr-2"></i> Today's Timetable</h3>
+              <button onclick="switchTab('cctv')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Open Live Monitor</button>
+            </div>
+            <div id="tch-timetable-list" class="space-y-2.5 text-xs">
+              <div class="text-slate-500 py-6 text-center">Loading timetable...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LIVE MONITOR & ATTENDANCE SESSION TAB (Admin & Teacher) ================= -->
+      <section id="view-cctv" class="tab-view hidden space-y-5">
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-xl space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+              <div id="session-status-badge" class="flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-amber-500/10 text-amber-400 border-amber-500/30">
+                <span id="session-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 mr-2"></span>
+                <span id="session-text">STANDBY (NO ACTIVE SESSION)</span>
+              </div>
+              <div id="session-timer-wrap" class="hidden font-mono text-xs text-rose-400 font-semibold bg-rose-500/10 px-3 py-1.5 rounded-xl border border-rose-500/20 items-center">
+                <span class="w-2 h-2 rounded-full bg-rose-500 pulse-dot mr-2"></span>
+                <span id="session-timer">00:00:00</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-session-start" onclick="controlAttendanceSession('start')" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition"><i class="fa-solid fa-play mr-1.5"></i> Start</button>
+              <button id="btn-session-pause" onclick="controlAttendanceSession('pause')" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white transition"><i class="fa-solid fa-pause mr-1.5"></i> Pause</button>
+              <button id="btn-session-resume" onclick="controlAttendanceSession('resume')" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition"><i class="fa-solid fa-play mr-1.5"></i> Resume</button>
+              <button id="btn-session-stop" onclick="controlAttendanceSession('stop')" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition"><i class="fa-solid fa-stop mr-1.5"></i> Stop</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Class</label>
+              <select id="session-class-select" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-200"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Subject</label>
+              <select id="session-subject-select" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-200"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Timetable Slot (Optional)</label>
+              <select id="session-timetable-select" onchange="applyTimetableSlotSelection()" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-200">
+                <option value="">Manual / Ad-hoc Session</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2">
+            <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+              <div class="px-5 py-3.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center space-x-2">
+                  <i class="fa-solid fa-video text-indigo-400"></i>
+                  <span class="font-semibold text-sm text-slate-200" id="current-stream-label">Camera Feed</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <button onclick="setCameraMode('laptop')" id="btn-mode-laptop" class="px-3 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white transition">
+                    <i class="fa-solid fa-laptop mr-1"></i> Browser Webcam
+                  </button>
+                  <button onclick="setCameraMode('cctv')" id="btn-mode-cctv" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    <i class="fa-solid fa-broadcast-tower mr-1"></i> Campus Gateway / CCTV
+                  </button>
+                </div>
+              </div>
+
+              <div id="monitor-error-banner" class="hidden px-4 py-2.5 bg-rose-500/15 border-b border-rose-500/30 text-xs text-rose-300 flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-2">
+                  <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
+                  <span id="monitor-error-text">Camera error</span>
+                </div>
+              </div>
+
+              <div class="relative bg-black flex items-center justify-center aspect-video overflow-hidden">
+                <img id="cctv-stream-img" src="" alt="CCTV Feed" class="hidden w-full h-full object-contain" />
+                <div id="laptop-webcam-container" class="w-full h-full flex items-center justify-center bg-black relative">
+                  <video id="laptop-video" autoplay playsinline muted class="hidden"></video>
+                  <img id="laptop-annotated-img" class="w-full h-full object-contain" alt="Browser Webcam Stream" />
+                  <div id="laptop-idle-placeholder" class="text-center p-6 text-slate-500 text-xs">
+                    <i class="fa-solid fa-camera text-3xl mb-2 block text-slate-600"></i>
+                    Click <strong>"Browser Webcam"</strong> above to stream your device camera over HTTPS, or switch to <strong>"Campus Gateway / CCTV"</strong>.
+                  </div>
+                </div>
+                <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur border border-slate-700/80 rounded-lg px-3 py-1 text-xs font-mono text-slate-300 flex items-center space-x-2">
+                  <span id="stream-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                  <span id="stream-status-text">READY</span>
+                </div>
+              </div>
+
+              <div class="px-5 py-3 bg-slate-900/60 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                <span><i class="fa-solid fa-shield-halved text-emerald-400 mr-1.5"></i> Single-owner camera lock • HTTPS frame processing</span>
+                <button onclick="refreshStream()" class="hover:text-white transition"><i class="fa-solid fa-arrows-rotate mr-1"></i> Refresh</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- LIVE TICKER -->
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-5 shadow-xl flex flex-col max-h-[600px]">
+            <div class="flex flex-col gap-2 pb-3 border-b border-slate-800">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm text-white"><i class="fa-solid fa-bell text-amber-400 mr-1.5"></i> Live Attendance</h3>
+                <span id="ticker-count" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono">0</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="ticker-subject-filter" onchange="updateRecentAttendance()" class="flex-1 px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200"><option value="All">All Subjects</option></select>
+                <input type="date" id="ticker-date-filter" onchange="updateRecentAttendance()" class="px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 font-mono" />
+              </div>
+            </div>
+            <div id="attendance-ticker-list" class="flex-1 overflow-y-auto space-y-2 py-3 text-sm"></div>
+            <div class="pt-3 border-t border-slate-800">
+              <button onclick="openManualCheckinModal()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+                <i class="fa-solid fa-user-plus mr-1.5"></i> Manual Attendance Override
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ADMIN: TEACHER APPROVALS, ACADEMICS & TIMETABLE ================= -->
+      <section id="view-academics" class="tab-view hidden space-y-6">
+        <!-- Pending Teacher Approvals -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+            <div>
+              <h2 class="text-lg font-bold text-white">Teacher Registration Approvals &amp; Directory</h2>
+              <p class="text-xs text-slate-400">Approve or reject pending teacher requests before granting class attendance access.</p>
+            </div>
+            <button onclick="openModal('modal-admin-add-teacher')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">
+              <i class="fa-solid fa-plus mr-1"></i> Register Teacher Directly
+            </button>
+          </div>
+          <div id="admin-teachers-list" class="space-y-2.5 text-xs">Loading teachers...</div>
+        </div>
+
+        <!-- Departments, Classes & Subjects -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sm text-white">Departments</h3>
+            <form onsubmit="adminAddDepartment(event)" class="flex gap-2">
+              <input type="text" id="new-dept-name" required placeholder="Department name" class="flex-1 px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200" />
+              <input type="text" id="new-dept-code" placeholder="Code" class="w-16 px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Add</button>
+            </form>
+            <div id="admin-depts-list" class="flex flex-wrap gap-1.5 text-xs"></div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sm text-white">Subjects</h3>
+            <form onsubmit="adminAddSubject(event)" class="flex gap-2">
+              <input type="text" id="new-subj-name" required placeholder="Subject name" class="flex-1 px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200" />
+              <input type="text" id="new-subj-code" placeholder="Code" class="w-20 px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Add</button>
+            </form>
+            <div id="admin-subjects-list" class="flex flex-wrap gap-1.5 text-xs"></div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sm text-white">Classes</h3>
+            <form onsubmit="adminAddClass(event)" class="space-y-2">
+              <div class="flex gap-2">
+                <input type="text" id="new-class-name" required placeholder="e.g. CS - 3rd Year A" class="flex-1 px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Add</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <select id="new-class-dept" class="px-2 py-1 bg-slate-950 border border-slate-700 rounded-lg text-[11px] text-slate-200"></select>
+                <select id="new-class-sem" class="px-2 py-1 bg-slate-950 border border-slate-700 rounded-lg text-[11px] text-slate-200">
+                  <option>Sem 1</option><option>Sem 2</option><option>Sem 3</option><option>Sem 4</option><option>Sem 5</option><option>Sem 6</option><option>Sem 7</option><option>Sem 8</option>
+                </select>
+                <select id="new-class-div" class="px-2 py-1 bg-slate-950 border border-slate-700 rounded-lg text-[11px] text-slate-200"><option>A</option><option>B</option><option>C</option></select>
+              </div>
+            </form>
+            <div id="admin-classes-list" class="space-y-1 text-xs max-h-32 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Assign Teachers & Timetable -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sm text-white">Assign Teachers to Classes &amp; Subjects</h3>
+            <form onsubmit="adminAssignTeacher(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="assign-teacher-select" required class="px-2.5 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200"></select>
+              <select id="assign-class-select" required class="px-2.5 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200"></select>
+              <select id="assign-subject-select" required class="px-2.5 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200"></select>
+              <button type="submit" class="sm:col-span-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Assign Teacher</button>
+            </form>
+            <div id="admin-assignments-list" class="space-y-1.5 text-xs max-h-48 overflow-y-auto"></div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sm text-white">Timetable Management</h3>
+            <form onsubmit="adminAddTimetable(event)" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <select id="tt-teacher-select" required class="px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200"></select>
+              <select id="tt-class-select" required class="px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200"></select>
+              <select id="tt-subject-select" required class="px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200"></select>
+              <select id="tt-day-select" class="px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200">
+                <option>Daily</option><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option>
+              </select>
+              <input type="time" id="tt-start" value="09:00" class="px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200" />
+              <input type="time" id="tt-end" value="10:00" class="px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200" />
+              <input type="text" id="tt-room" value="Room 101" placeholder="Room" class="px-2 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200" />
+              <button type="submit" class="col-span-2 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Add Timetable Slot</button>
+            </form>
+            <div id="admin-timetable-list" class="space-y-1.5 text-xs max-h-48 overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STUDENTS DIRECTORY TAB ================= -->
+      <section id="view-students" class="tab-view hidden space-y-6">
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+            <div>
+              <h2 class="text-xl font-bold text-white">Students Directory &amp; Biometrics</h2>
+              <p class="text-xs text-slate-400 mt-1">Manage enrolled students, subjects, and 5-sample facial biometrics</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="retrainModelNow()" id="btn-retrain-model" class="admin-only-el inline-flex items-center px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">
+                <i class="fa-solid fa-rotate mr-1.5 text-amber-400"></i> Retrain AI Model
+              </button>
+              <button onclick="openEnrollStudentModal()" class="inline-flex items-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition">
+                <i class="fa-solid fa-user-plus mr-2"></i> Enroll New Student
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-3 py-4">
+            <input type="text" id="student-search-input" onkeyup="loadStudentsTable()" placeholder="Search by student name, roll number, or subject..." class="flex-1 w-full px-4 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+            <select id="student-dept-filter" onchange="loadStudentsTable()" class="w-full sm:w-56 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200">
+              <option value="All">All Departments</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left text-sm text-slate-300">
+              <thead class="bg-slate-950 text-xs uppercase text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-3 px-4">Roll / ID</th>
+                  <th class="py-3 px-4">Full Name</th>
+                  <th class="py-3 px-4">Department</th>
+                  <th class="py-3 px-4">Class / Sem</th>
+                  <th class="py-3 px-4">Subjects</th>
+                  <th class="py-3 px-4 text-center">Biometrics</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-table-body" class="divide-y divide-slate-800">
+                <tr><td colspan="7" class="py-8 text-center text-slate-500">Loading students...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MONTHLY REPORTS & FLUSH TAB ================= -->
+      <section id="view-monthly" class="tab-view hidden space-y-6">
+        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 shadow-xl">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+            <div>
+              <h2 class="text-xl font-bold text-white">Attendance Reports, Excel Export &amp; 30-Day Flusher</h2>
+              <p class="text-xs text-slate-400 mt-1">Subject-wise &amp; month-wise percentage reports.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="monthly-subject-picker" onchange="loadMonthlySummary()" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200"><option value="All">All Subjects</option></select>
+              <input type="month" id="monthly-picker" onchange="loadMonthlySummary()" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-slate-200" />
+              <button onclick="downloadExcelReport()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition"><i class="fa-solid fa-file-excel mr-1.5"></i> Export .xlsx</button>
+              <button onclick="confirmFlushData()" class="admin-only-el px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm transition"><i class="fa-solid fa-trash-can mr-1.5"></i> Flush (&gt;30 Days)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 my-5">
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800"><span class="text-xs text-slate-400">Working Days</span><div id="month-stat-days" class="text-xl font-bold text-white mt-0.5">0</div></div>
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800"><span class="text-xs text-slate-400">Good (&ge;75%)</span><div id="month-stat-good" class="text-xl font-bold text-emerald-400 mt-0.5">0</div></div>
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800"><span class="text-xs text-slate-400">Warning (60-74%)</span><div id="month-stat-warning" class="text-xl font-bold text-amber-400 mt-0.5">0</div></div>
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800"><span class="text-xs text-slate-400">Defaulters (&lt;60%)</span><div id="month-stat-defaulter" class="text-xl font-bold text-rose-400 mt-0.5">0</div></div>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left text-sm text-slate-300">
+              <thead class="bg-slate-950 text-xs uppercase text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-3 px-4">Roll No</th><th class="py-3 px-4">Name</th><th class="py-3 px-4">Department</th>
+                  <th class="py-3 px-4 text-center">Subject</th><th class="py-3 px-4 text-center">Total Days</th>
+                  <th class="py-3 px-4 text-center">Present</th><th class="py-3 px-4 text-center">Absent</th>
+                  <th class="py-3 px-4 text-right">%</th><th class="py-3 px-4 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="monthly-table-body" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+
+          <!-- Date-wise Attendance History -->
+          <div class="mt-8 pt-6 border-t border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-white">Date-wise &amp; Subject-wise Attendance History</h3>
+              <div class="flex gap-2">
+                <input type="date" id="history-date-filter" onchange="loadAttendanceHistory()" class="px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200" />
+                <button onclick="document.getElementById('history-date-filter').value='';loadAttendanceHistory();" class="px-2.5 py-1.5 bg-slate-800 rounded-lg text-xs text-slate-300">All Dates</button>
+              </div>
+            </div>
+            <div id="history-logs-list" class="space-y-1.5 max-h-60 overflow-y-auto text-xs"></div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-slate-800">
+            <h3 class="text-sm font-bold text-white mb-2">Flushed Monthly Archives</h3>
+            <div id="archives-container" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ADMIN: USERS, GATEWAYS & SETTINGS ================= -->
+      <section id="view-settings" class="tab-view hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- System Settings -->
+          <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+              <h2 class="text-lg font-bold text-white">System &amp; Recognition Settings</h2>
+              <span id="settings-cam-state" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-300">Ready</span>
+            </div>
+            <form id="settings-form" onsubmit="saveSettings(event)" class="space-y-4 text-xs">
+              <div>
+                <label class="block font-medium text-slate-300 mb-1">Local CCTV / Webcam Source (Local Mode Only)</label>
+                <div class="flex gap-2">
+                  <input type="text" id="setting-camera-url" class="flex-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-slate-200 font-mono" />
+                  <button type="button" onclick="testCameraConnection()" id="btn-test-camera" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-slate-200">Test</button>
+                </div>
+                <div id="settings-cam-test-result" class="hidden mt-2 p-2 rounded-lg border"></div>
+              </div>
+              <div>
+                <label class="block font-medium text-slate-300 mb-1">Camera Display Name</label>
+                <input type="text" id="setting-camera-name" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-slate-200" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block font-medium text-slate-300 mb-1">Cooldown (sec)</label><input type="number" id="setting-cooldown" min="1" max="3600" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-slate-200" /></div>
+                <div><label class="block font-medium text-slate-300 mb-1">Retention (days)</label><input type="number" id="setting-retention" min="1" max="365" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-slate-200" /></div>
+                <div><label class="block font-medium text-slate-300 mb-1">Strictness (0.30-0.95)</label><input type="number" id="setting-threshold" min="0.30" max="0.95" step="0.01" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-slate-200" /></div>
+                <div><label class="block font-medium text-slate-300 mb-1">Required Samples</label><input type="number" id="setting-required-samples" min="1" max="20" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-slate-200" /></div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Save Settings</button>
+            </form>
+          </div>
+
+          <!-- Campus CCTV Gateways & Users -->
+          <div class="space-y-6">
+            <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 space-y-3">
+              <h3 class="text-base font-bold text-white">Campus CCTV Gateway Agents</h3>
+              <p class="text-xs text-slate-400">Register a campus camera agent to push LAN RTSP frames securely over HTTPS without exposing RTSP URLs to browsers.</p>
+              <form onsubmit="adminAddGateway(event)" class="flex gap-2">
+                <input type="text" id="gw-name" required placeholder="Gateway Name (e.g. Lab-1 CCTV)" class="flex-1 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-200" />
+                <input type="text" id="gw-loc" placeholder="Location" class="w-28 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-slate-200" />
+                <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Register</button>
+              </form>
+              <div id="gw-token-banner" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200 font-mono break-all"></div>
+              <div id="admin-gateways-list" class="space-y-1.5 text-xs"></div>
+            </div>
+
+            <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 space-y-3">
+              <h3 class="text-base font-bold text-white">User Accounts &amp; Permissions</h3>
+              <div id="admin-users-list" class="space-y-1.5 text-xs max-h-56 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STUDENT PERSONAL DASHBOARD ================= -->
+      <section id="view-student-portal" class="tab-view hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Student Profile</div>
+            <div id="stu-portal-name" class="text-lg font-bold text-white">-</div>
+            <div class="text-xs text-indigo-400 font-mono" id="stu-portal-id">-</div>
+            <div class="text-xs text-slate-400" id="stu-portal-meta">-</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Today's Attendance</div>
+            <div id="stu-portal-today" class="text-xl font-bold text-emerald-400 mt-2">-</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Monthly Percentage</div>
+            <div id="stu-portal-pct" class="text-2xl font-bold text-indigo-400 mt-2">0%</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <div class="text-xs text-slate-400 uppercase font-semibold">Present / Absent Days</div>
+            <div id="stu-portal-counts" class="text-xl font-bold text-white mt-2">0 / 0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white">Subject-Wise Attendance</h3>
+            <div id="stu-subject-breakdown" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-white">Personal Attendance History</h3>
+            <div id="stu-history-list" class="space-y-2 text-xs max-h-80 overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- ENROLL STUDENT MODAL (5-Snap + CameraManager Lifecycle) -->
+  <div id="modal-enroll" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl overflow-y-auto max-h-[92vh]">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-700">
+        <div>
+          <h3 class="text-lg font-bold text-white flex items-center"><i class="fa-solid fa-user-plus text-indigo-400 mr-2"></i> Enroll Student Face Biometrics</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Live monitoring is safely paused while enrollment camera is active.</p>
+        </div>
+        <button onclick="closeModal('modal-enroll')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form id="enroll-form" onsubmit="submitStudentEnrollment(event)" class="space-y-4 pt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Roll / Student ID *</label>
+            <input type="text" id="enroll-id" required oninput="scheduleDuplicateCheck()" onblur="checkDuplicateStudentId()" placeholder="e.g. CS2026-01" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200" />
+            <div id="enroll-id-feedback" class="hidden text-[11px] mt-1 font-medium"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Full Name *</label>
+            <input type="text" id="enroll-name" required placeholder="e.g. Alex Johnson" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Department</label>
+            <select id="enroll-dept" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Semester / Class</label>
+            <select id="enroll-semester" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200">
+              <option>Sem 1</option><option>Sem 2</option><option>Sem 3</option><option>Sem 4</option>
+              <option>Sem 5</option><option>Sem 6</option><option>Sem 7</option><option>Sem 8</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Year</label>
+            <select id="enroll-year" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200">
+              <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Division</label>
+            <select id="enroll-div" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200">
+              <option>A</option><option>B</option><option>C</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Subjects</label>
+          <div id="enroll-subjects-list" class="flex flex-wrap gap-2 bg-slate-900/60 p-2.5 rounded-xl border border-slate-700/80 max-h-24 overflow-y-auto"></div>
+        </div>
+
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-300 uppercase">Face Samples (Required: <span id="enroll-required-label" class="text-indigo-300">5</span>)</span>
+            <div class="flex items-center space-x-2">
+              <select id="enroll-cam-source" onchange="handleEnrollSourceChange()" class="px-2 py-1 bg-slate-800 border border-slate-700 rounded-lg text-[11px] text-slate-300">
+                <option value="browser">Browser Webcam</option>
+                <option value="backend">Server / CCTV Camera</option>
+              </select>
+              <span id="enroll-sample-count" class="text-xs font-mono text-indigo-400 font-semibold">0 / 5 samples captured</span>
+            </div>
+          </div>
+
+          <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="enroll-progress-bar" class="bg-indigo-500 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div id="enroll-cam-error" class="hidden p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300">
+            <div id="enroll-cam-error-title" class="font-bold">Camera Error</div>
+            <div id="enroll-cam-error-msg" class="text-[11px] mt-0.5"></div>
+          </div>
+
+          <div id="enroll-retake-banner" class="hidden px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-xs text-amber-300 flex items-center justify-between">
+            <span>Retake Mode: Next snap replaces Sample #<span id="enroll-retake-num">1</span></span>
+            <button type="button" onclick="cancelRetakeMode()" class="underline text-[11px]">Cancel</button>
+          </div>
+
+          <div class="relative aspect-video bg-black rounded-xl overflow-hidden flex items-center justify-center border border-slate-700/80">
+            <video id="enroll-webcam" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+            <img id="enroll-backend-img" alt="Backend Feed" class="w-full h-full object-contain hidden" />
+            <div id="enroll-webcam-placeholder" class="text-center p-6 text-slate-500 text-xs">
+              <i class="fa-solid fa-camera text-3xl mb-2 block text-slate-600"></i>
+              <span id="enroll-placeholder-text">Click "Start Cam" to begin</span>
+            </div>
+            <div id="enroll-guide-overlay" class="hidden absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
+              <div class="w-40 h-52 rounded-[50%] border-2 border-dashed border-indigo-400 flex items-center justify-center">
+                <span class="text-[10px] font-semibold text-indigo-300 bg-slate-950/80 px-2 py-0.5 rounded-full">Fit Face Here</span>
+              </div>
+            </div>
+            <div id="enroll-countdown-overlay" class="hidden absolute inset-0 bg-black/60 flex flex-col items-center justify-center z-10">
+              <div id="enroll-countdown-number" class="text-6xl font-black text-indigo-400">3</div>
+              <div id="enroll-countdown-text" class="text-xs font-semibold text-white mt-2">Get ready...</div>
+            </div>
+            <div id="enroll-flash" class="hidden absolute inset-0 bg-white opacity-80 pointer-events-none z-20"></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onclick="toggleEnrollCamera()" id="btn-start-enroll-cam" class="py-2 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200 flex items-center justify-center">
+              <i class="fa-solid fa-play mr-1.5 text-indigo-400"></i> Start Cam
+            </button>
+            <button type="button" onclick="startAutoBurstCapture()" id="btn-autocapture-enroll" disabled class="py-2 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-xs font-bold text-white flex items-center justify-center">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-amber-300"></i> Auto 5-Snap
+            </button>
+            <button type="button" onclick="captureEnrollSample()" id="btn-snap-enroll" disabled class="py-2 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-xs font-semibold text-slate-200 flex items-center justify-center">
+              <i class="fa-solid fa-camera mr-1.5"></i> Snap
+            </button>
+            <label class="cursor-pointer py-2 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200 flex items-center justify-center">
+              <i class="fa-solid fa-upload mr-1.5 text-emerald-400"></i> Upload
+              <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(this)" class="hidden" />
+            </label>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span>Captured Samples:</span>
+              <button type="button" onclick="clearAllSamples()" class="text-rose-400 text-[10px]">Clear All</button>
+            </div>
+            <div id="enroll-thumbnails" class="flex items-center space-x-2.5 overflow-x-auto py-1.5 min-h-[72px]"></div>
+          </div>
+        </div>
+
+        <div id="enroll-form-error" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs text-rose-300"></div>
+
+        <div class="pt-2 flex justify-end space-x-2">
+          <button type="button" onclick="closeModal('modal-enroll')" class="px-4 py-2 rounded-xl bg-slate-700 text-slate-300 text-sm font-semibold">Cancel</button>
+          <button type="submit" id="btn-enroll-submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Save Registration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SAMPLE PREVIEW MODAL -->
+  <div id="modal-sample-preview" class="fixed inset-0 z-[60] bg-black/85 hidden items-center justify-center p-4" onclick="closeModal('modal-sample-preview')">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-4 space-y-3" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between"><span id="preview-sample-title" class="text-sm font-bold text-white">Preview</span><button onclick="closeModal('modal-sample-preview')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
+      <img id="preview-sample-img" src="" alt="Sample" class="w-full rounded-xl max-h-80 object-contain bg-black" />
+      <div class="flex justify-end gap-2">
+        <button type="button" id="btn-preview-retake" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold">Retake</button>
+        <button type="button" id="btn-preview-delete" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT STUDENT MODAL -->
+  <div id="modal-edit-student" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700"><h3 class="text-base font-bold text-white">Edit Student</h3><button onclick="closeModal('modal-edit-student')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="submitEditStudent(event)" class="space-y-3 pt-4">
+        <input type="hidden" id="edit-student-id" />
+        <div><label class="block text-xs text-slate-400 mb-1">Full Name</label><input type="text" id="edit-student-name" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs text-slate-400 mb-1">Department</label><select id="edit-student-dept" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200"></select></div>
+          <div><label class="block text-xs text-slate-400 mb-1">Semester</label><select id="edit-student-sem" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200"><option>Sem 1</option><option>Sem 2</option><option>Sem 3</option><option>Sem 4</option><option>Sem 5</option><option>Sem 6</option><option>Sem 7</option><option>Sem 8</option></select></div>
+        </div>
+        <div><label class="block text-xs text-slate-400 mb-1">Subjects (comma-separated)</label><input type="text" id="edit-student-subjects" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200" /></div>
+        <div class="pt-2 flex justify-end gap-2"><button type="button" onclick="closeModal('modal-edit-student')" class="px-4 py-2 rounded-xl bg-slate-700 text-xs">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN ADD TEACHER MODAL -->
+  <div id="modal-admin-add-teacher" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700"><h3 class="text-base font-bold text-white">Register Teacher (Approved)</h3><button onclick="closeModal('modal-admin-add-teacher')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="submitAdminAddTeacher(event)" class="space-y-3 pt-4 text-xs">
+        <input type="text" id="adm-tch-name" required placeholder="Full Name" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-slate-200" />
+        <input type="text" id="adm-tch-empid" required placeholder="Employee ID" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-slate-200" />
+        <input type="email" id="adm-tch-email" required placeholder="Email" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-slate-200" />
+        <input type="tel" id="adm-tch-phone" placeholder="Phone" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-slate-200" />
+        <select id="adm-tch-dept" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-slate-200"></select>
+        <input type="password" id="adm-tch-pw" required minlength="6" placeholder="Initial Password (min 6 chars)" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-slate-200" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold">Create Approved Teacher</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MANUAL CHECK-IN MODAL -->
+  <div id="modal-manual-checkin" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-sm w-full p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700"><h3 class="text-sm font-bold text-white">Manual Attendance Override</h3><button onclick="closeModal('modal-manual-checkin')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="space-y-4 pt-3">
+        <div><label class="block text-xs text-slate-400 mb-1">Student</label><select id="manual-student-select" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200"></select></div>
+        <div><label class="block text-xs text-slate-400 mb-1">Subject</label><select id="manual-subject-select" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-slate-200"></select></div>
+        <button onclick="submitManualCheckin()" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Mark Present Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORGOT / RESET PASSWORD MODAL -->
+  <div id="modal-forgot-password" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700"><h3 class="text-base font-bold text-white">Password Reset</h3><button onclick="closeModal('modal-forgot-password')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="submitForgotPassword(event)" class="space-y-3 text-xs">
+        <label class="block text-slate-300">1. Request Reset Token</label>
+        <div class="flex gap-2">
+          <input type="email" id="fp-email" required placeholder="Registered email" class="flex-1 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-slate-200" />
+          <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold">Send Token</button>
+        </div>
+      </form>
+      <form onsubmit="submitResetPassword(event)" class="space-y-3 text-xs pt-3 border-t border-slate-700">
+        <label class="block text-slate-300">2. Apply Reset Token</label>
+        <input type="text" id="rp-token" required placeholder="Paste reset token" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-slate-200" />
+        <input type="password" id="rp-new-pw" required minlength="6" placeholder="New password (min 6 chars)" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-slate-200" />
+        <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold">Update Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- EMAIL VERIFICATION MODAL -->
+  <div id="modal-verify-email" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-sm w-full p-6 space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-700"><h3 class="text-sm font-bold text-white">Verify Email</h3><button onclick="closeModal('modal-verify-email')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="submitVerifyEmail(event)" class="space-y-3 text-xs">
+        <input type="text" id="ve-token" required placeholder="Verification token" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-slate-200" />
+        <button type="submit" class="w-full py-2 rounded-xl bg-emerald-600 text-white font-bold">Verify Email</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT APP LOGIC -->
+  <script>
+    let csrfToken = '';
+    let currentUser = null;
+    let cloudMode = false;
+    let currentMode = 'laptop'; // default safe mode in browser/cloud
+    let laptopStream = null;
+    let laptopLoopActive = false;
+    let laptopSessionGen = 0;
+
+    let enrollStream = null;
+    let enrollCamReady = false;
+    let enrollCamActive = false;
+    let enrollCamSource = 'browser';
+    let enrollStarting = false;
+    let enrollModalOpen = false;
+    let enrollmentResumeMode = 'laptop';
+    let burstInProgress = false;
+    let burstCancelled = false;
+    let retakeIndex = null;
+
+    let capturedSamples = [];
+    let requiredSamples = 5;
+    let allSubjectsList = [];
+    let allStudentsCache = [];
+    let dupCheckTimer = null;
+    let duplicateIdBlocked = false;
+    let currentSession = { is_recording: false, status: 'stopped', subject: 'General', class_label: 'All Classes', started_at: null };
+    let recordingTimerInterval = null;
+    let pollersStarted = false;
+
+    async function apiFetch(url, options = {}) {
+      const opts = { credentials: 'same-origin', ...options };
+      const method = (opts.method || 'GET').toUpperCase();
+      opts.headers = { ...(opts.headers || {}) };
+      if (method !== 'GET' && method !== 'HEAD' && csrfToken) {
+        opts.headers['X-CSRF-Token'] = csrfToken;
+      }
+      const res = await fetch(url, opts);
+      if (res.status === 401 && currentUser) {
+        currentUser = null;
+        renderAuthenticatedState();
+      }
+      return res;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const c = document.getElementById('toast-container');
+      if (!c) return;
+      const styles = {
+        success: 'bg-emerald-900/95 border-emerald-500/50 text-emerald-100',
+        error: 'bg-rose-900/95 border-rose-500/50 text-rose-100',
+        warning: 'bg-amber-900/95 border-amber-500/50 text-amber-100',
+        info: 'bg-slate-800/95 border-indigo-500/50 text-slate-100',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto p-3.5 rounded-xl border shadow-2xl text-xs backdrop-blur ${styles[type] || styles.info}`;
+      el.innerText = message;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    function classifyBrowserMediaError(err) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return { code: 'BROWSER_WEBCAM_UNAVAILABLE', title: 'Browser Webcam Unavailable', message: 'Requires HTTPS or localhost.' };
+      }
+      const name = err?.name || '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') return { code: 'PERMISSION_DENIED', title: 'Permission Denied', message: 'Allow webcam permission in browser settings.' };
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return { code: 'CAMERA_NOT_FOUND', title: 'Camera Not Found', message: 'No webcam device detected.' };
+      if (name === 'NotReadableError' || name === 'TrackStartError' || /in use/i.test(err?.message || '')) return { code: 'CAMERA_IN_USE', title: 'Camera In Use', message: 'Another app is using the webcam.' };
+      return { code: 'BROWSER_WEBCAM_UNAVAILABLE', title: 'Webcam Error', message: err?.message || String(err) };
+    }
+
+    // --- Landing Page Auth Tabs & Flows ---
+    function switchAuthCard(tab, hint = '') {
+      ['signin', 'student-reg', 'teacher-reg'].forEach(t => {
+        document.getElementById(`landing-${t}-form`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`auth-tab-${t}`);
+        btn.className = t === tab
+          ? 'py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+          : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      });
+      document.getElementById('signin-role-hint').classList.toggle('hidden', hint !== 'admin');
+    }
+
+    async function handleLandingSignIn(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error-box');
+      const pendBox = document.getElementById('login-pending-box');
+      errBox.classList.add('hidden');
+      pendBox.classList.add('hidden');
+
+      const identifier = document.getElementById('login-identifier').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      try {
+        const res = await apiFetch('/api/auth/signin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          csrfToken = data.csrf_token || csrfToken;
+          currentUser = data.user;
+          showToast(`Welcome, ${currentUser.full_name}!`, 'success');
+          await renderAuthenticatedState();
+        } else if (data.error_code === 'TEACHER_PENDING_APPROVAL') {
+          document.getElementById('login-pending-text').innerText = data.error;
+          pendBox.classList.remove('hidden');
+        } else {
+          errBox.innerText = data.error || 'Sign in failed.';
+          errBox.classList.remove('hidden');
+        }
+      } catch (err) {
+        errBox.innerText = 'Network error: ' + err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function handleStudentSelfRegister(e) {
+      e.preventDefault();
+      const msgEl = document.getElementById('stu-reg-msg');
+      msgEl.classList.add('hidden');
+      const pw = document.getElementById('stu-reg-pw').value;
+      const cpw = document.getElementById('stu-reg-cpw').value;
+      if (pw !== cpw) {
+        msgEl.className = 'p-2.5 rounded-xl text-xs border bg-rose-500/15 border-rose-500/30 text-rose-300';
+        msgEl.innerText = 'Passwords do not match.';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      const payload = {
+        full_name: document.getElementById('stu-reg-name').value.trim(),
+        roll_number: document.getElementById('stu-reg-roll').value.trim(),
+        email: document.getElementById('stu-reg-email').value.trim(),
+        phone: document.getElementById('stu-reg-phone').value.trim(),
+        department: document.getElementById('stu-reg-dept').value,
+        semester: document.getElementById('stu-reg-sem').value,
+        password: pw,
+        confirm_password: cpw
+      };
+      const res = await apiFetch('/api/auth/register/student', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        msgEl.className = 'p-2.5 rounded-xl text-xs border bg-emerald-500/15 border-emerald-500/30 text-emerald-300';
+        msgEl.innerText = data.message;
+        msgEl.classList.remove('hidden');
+        e.target.reset();
+        showToast('Student account created! Please sign in.', 'success');
+      } else {
+        msgEl.className = 'p-2.5 rounded-xl text-xs border bg-rose-500/15 border-rose-500/30 text-rose-300';
+        msgEl.innerText = data.error;
+        msgEl.classList.remove('hidden');
+      }
+    }
+
+    async function handleTeacherSelfRegister(e) {
+      e.preventDefault();
+      const msgEl = document.getElementById('tch-reg-msg');
+      msgEl.classList.add('hidden');
+      const pw = document.getElementById('tch-reg-pw').value;
+      const cpw = document.getElementById('tch-reg-cpw').value;
+      if (pw !== cpw) {
+        msgEl.className = 'p-2.5 rounded-xl text-xs border bg-rose-500/15 border-rose-500/30 text-rose-300';
+        msgEl.innerText = 'Passwords do not match.';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      const payload = {
+        full_name: document.getElementById('tch-reg-name').value.trim(),
+        employee_id: document.getElementById('tch-reg-empid').value.trim(),
+        email: document.getElementById('tch-reg-email').value.trim(),
+        phone: document.getElementById('tch-reg-phone').value.trim(),
+        department: document.getElementById('tch-reg-dept').value,
+        password: pw,
+        confirm_password: cpw
+      };
+      const res = await apiFetch('/api/auth/register/teacher', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        msgEl.className = 'p-2.5 rounded-xl text-xs border bg-amber-500/15 border-amber-500/30 text-amber-200';
+        msgEl.innerText = data.message;
+        msgEl.classList.remove('hidden');
+        e.target.reset();
+        showToast('Teacher registration submitted for Admin approval.', 'info');
+      } else {
+        msgEl.className = 'p-2.5 rounded-xl text-xs border bg-rose-500/15 border-rose-500/30 text-rose-300';
+        msgEl.innerText = data.error;
+        msgEl.classList.remove('hidden');
+      }
+    }
+
+    async function submitForgotPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById('fp-email').value.trim();
+      const res = await apiFetch('/api/auth/forgot-password', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      showToast(data.message || data.error, data.success ? 'info' : 'error');
+    }
+
+    async function submitResetPassword(e) {
+      e.preventDefault();
+      const res = await apiFetch('/api/auth/reset-password', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: document.getElementById('rp-token').value.trim(), new_password: document.getElementById('rp-new-pw').value })
+      });
+      const data = await res.json();
+      showToast(data.message || data.error, data.success ? 'success' : 'error');
+      if (data.success) closeModal('modal-forgot-password');
+    }
+
+    async function submitVerifyEmail(e) {
+      e.preventDefault();
+      const res = await apiFetch('/api/auth/verify-email', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: document.getElementById('ve-token').value.trim() })
+      });
+      const data = await res.json();
+      showToast(data.message || data.error, data.success ? 'success' : 'error');
+      if (data.success) closeModal('modal-verify-email');
+    }
+
+    async function handleLogout() {
+      stopLaptopWebcam();
+      await apiFetch('/api/auth/logout', { method: 'POST' });
+      currentUser = null;
+      await renderAuthenticatedState();
+      showToast('Signed out.', 'info');
+    }
+
+    // --- Role-Based Workspace Rendering ---
+    const ROLE_TABS = {
+      admin: [
+        { id: 'cctv', label: 'Live Monitor', icon: 'fa-camera' },
+        { id: 'academics', label: 'Teachers & Timetable', icon: 'fa-sitemap' },
+        { id: 'students', label: 'Students Directory', icon: 'fa-users' },
+        { id: 'monthly', label: 'Reports & Flush', icon: 'fa-file-excel' },
+        { id: 'settings', label: 'Settings & Users', icon: 'fa-sliders' },
+      ],
+      teacher: [
+        { id: 'teacher-home', label: 'My Classes & Timetable', icon: 'fa-chalkboard-user' },
+        { id: 'cctv', label: 'Live Attendance', icon: 'fa-camera' },
+        { id: 'students', label: 'Class Students', icon: 'fa-users' },
+        { id: 'monthly', label: 'Reports & Export', icon: 'fa-file-excel' },
+      ],
+      student: [
+        { id: 'student-portal', label: 'My Attendance Dashboard', icon: 'fa-user-graduate' },
+      ]
+    };
+
+    async function renderAuthenticatedState() {
+      const landing = document.getElementById('landing-view');
+      const shell = document.getElementById('app-shell');
+
+      if (!currentUser) {
+        landing.classList.remove('hidden');
+        shell.classList.add('hidden');
+        shell.classList.remove('flex');
+        return;
+      }
+
+      landing.classList.add('hidden');
+      shell.classList.remove('hidden');
+      shell.classList.add('flex');
+
+      const role = currentUser.role || 'student';
+      document.getElementById('nav-user-name').innerText = currentUser.full_name || currentUser.username;
+      document.getElementById('nav-user-meta').innerText = role === 'student'
+        ? `${currentUser.student_id || ''} • ${currentUser.department || ''}`
+        : `${currentUser.department || 'Administration'}`;
+      document.getElementById('header-role-badge').innerText = role.toUpperCase();
+
+      // Hide admin-only buttons for non-admins
+      document.querySelectorAll('.admin-only-el').forEach(el => {
+        el.classList.toggle('hidden', role !== 'admin');
+      });
+
+      document.getElementById('kpi-bar').classList.toggle('hidden', role === 'student');
+
+      // Render nav tabs for role
+      const tabs = ROLE_TABS[role] || ROLE_TABS.student;
+      const dNav = document.getElementById('desktop-nav');
+      const mNav = document.getElementById('mobile-nav');
+      dNav.innerHTML = tabs.map(t => `<button onclick="switchTab('${t.id}')" id="tab-btn-${t.id}" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap transition"><i class="fa-solid ${t.icon} mr-1.5"></i>${t.label}</button>`).join('');
+      mNav.innerHTML = tabs.map(t => `<button onclick="switchTab('${t.id}')" class="tab-btn-mob px-2.5 py-1 rounded-lg text-slate-400 whitespace-nowrap" data-target="${t.id}">${t.label}</button>`).join('');
+
+      await loadPublicMetadata();
+
+      if (role === 'student') {
+        switchTab('student-portal');
+      } else {
+        await loadSubjectsAndClassesForSession();
+        await loadSessionStatus();
+        await updateDashboardStats();
+        await updateRecentAttendance();
+        if (role === 'teacher') {
+          switchTab('teacher-home');
+        } else {
+          switchTab('cctv');
+        }
+        if (!pollersStarted) {
+          pollersStarted = true;
+          setInterval(() => { if (currentUser && currentUser.role !== 'student') { updateDashboardStats(); updateRecentAttendance(); loadSessionStatus(); } }, 5000);
+        }
+      }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const activeView = document.getElementById(`view-${tabId}`);
+      if (activeView) activeView.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow');
+        btn.classList.add('text-slate-400');
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow');
+        activeBtn.classList.remove('text-slate-400');
+      }
+
+      if (tabId === 'teacher-home') loadTeacherOverview();
+      if (tabId === 'academics') loadAdminAcademics();
+      if (tabId === 'students') loadStudentsTable();
+      if (tabId === 'monthly') { loadMonthlySummary(); loadAttendanceHistory(); }
+      if (tabId === 'settings') loadSettingsAndAdminTools();
+      if (tabId === 'student-portal') loadStudentPortal();
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    async function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      if (id === 'modal-enroll') {
+        enrollModalOpen = false;
+        await finishEnrollmentCameraLifecycle();
+      }
+    }
+
+    // --- Metadata ---
+    async function loadPublicMetadata() {
+      try {
+        const res = await fetch('/api/public/metadata');
+        const data = await res.json();
+        if (!data.success) return;
+        cloudMode = !!data.cloud_mode;
+        requiredSamples = data.required_samples || 5;
+        const depts = data.departments || ['Computer Science'];
+        const deptOpts = depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+        ['stu-reg-dept', 'tch-reg-dept', 'enroll-dept', 'edit-student-dept', 'adm-tch-dept', 'new-class-dept'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = deptOpts;
+        });
+        const filterEl = document.getElementById('student-dept-filter');
+        if (filterEl) filterEl.innerHTML = `<option value="All">All Departments</option>` + deptOpts;
+
+        if (cloudMode) {
+          const srcSel = document.getElementById('enroll-cam-source');
+          if (srcSel) srcSel.value = 'browser';
+        }
+      } catch (_) {}
+    }
+
+    // --- Teacher Overview ---
+    async function loadTeacherOverview() {
+      const res = await apiFetch('/api/teacher/overview');
+      const data = await res.json();
+      if (!data.success) return;
+      const p = data.profile;
+      document.getElementById('tch-prof-name').innerText = p.full_name || '-';
+      document.getElementById('tch-prof-empid').innerText = p.employee_id || '-';
+      document.getElementById('tch-prof-dept').innerText = p.department || '-';
+      document.getElementById('tch-prof-email').innerText = p.email || '-';
+
+      const clsDiv = document.getElementById('tch-assigned-classes');
+      clsDiv.innerHTML = (data.assigned_classes || []).length
+        ? data.assigned_classes.map(c => `<span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[11px]">${escapeHtml(c)}</span>`).join('')
+        : `<span class="text-xs text-slate-500 italic">No classes assigned yet. Contact Admin.</span>`;
+
+      const subDiv = document.getElementById('tch-assigned-subjects');
+      subDiv.innerHTML = (data.assigned_subjects || []).length
+        ? data.assigned_subjects.map(s => `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px]">${escapeHtml(s)}</span>`).join('')
+        : `<span class="text-xs text-slate-500 italic">No subjects assigned yet.</span>`;
+
+      const ttList = document.getElementById('tch-timetable-list');
+      const tt = data.timetable || [];
+      ttList.innerHTML = tt.length
+        ? tt.map(slot => `
+          <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-white">${escapeHtml(slot.subject_name)} • <span class="text-indigo-400">${escapeHtml(slot.class_label)}</span></div>
+              <div class="text-slate-400">${escapeHtml(slot.day_of_week)} | ${escapeHtml(slot.start_time)} - ${escapeHtml(slot.end_time)} | ${escapeHtml(slot.room)}</div>
+            </div>
+            <button onclick="startSessionFromSlot('${escapeHtml(slot.class_label)}', '${escapeHtml(slot.subject_name)}', ${slot.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Start</button>
+          </div>
+        `).join('')
+        : `<div class="text-slate-500 py-6 text-center">No timetable slots assigned yet.</div>`;
+    }
+
+    async function startSessionFromSlot(classLabel, subjectName, ttId) {
+      switchTab('cctv');
+      document.getElementById('session-class-select').value = classLabel;
+      document.getElementById('session-subject-select').value = subjectName;
+      await controlAttendanceSession('start', ttId);
+    }
+
+    // --- Student Personal Dashboard ---
+    async function loadStudentPortal() {
+      const res = await apiFetch('/api/student/dashboard');
+      const data = await res.json();
+      if (!data.success) return;
+      const p = data.profile;
+      const s = data.summary;
+      document.getElementById('stu-portal-name').innerText = p.name || p.full_name || '-';
+      document.getElementById('stu-portal-id').innerText = p.student_id || '-';
+      document.getElementById('stu-portal-meta').innerText = `${p.department || ''} • ${p.semester || ''} (${p.division || 'A'})`;
+      document.getElementById('stu-portal-today').innerText = s.today_status;
+      document.getElementById('stu-portal-pct').innerText = `${s.monthly_percentage}%`;
+      document.getElementById('stu-portal-counts').innerText = `${s.present_days} Present / ${s.absent_days} Absent`;
+
+      const subEl = document.getElementById('stu-subject-breakdown');
+      subEl.innerHTML = (s.subject_wise || []).length
+        ? s.subject_wise.map(x => `
+          <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
+            <div><div class="font-bold text-white">${escapeHtml(x.subject)}</div><div class="text-slate-400">Present: ${x.present_days}/${x.total_days} | Absent: ${x.absent_days}</div></div>
+            <div class="font-mono font-bold text-sm ${x.percentage >= 75 ? 'text-emerald-400' : 'text-amber-400'}">${x.percentage}%</div>
+          </div>
+        `).join('')
+        : `<div class="text-slate-500 italic">No subject attendance logged yet.</div>`;
+
+      const histEl = document.getElementById('stu-history-list');
+      histEl.innerHTML = (s.history || []).length
+        ? s.history.map(h => `
+          <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
+            <div><span class="font-bold text-white">${escapeHtml(h.subject)}</span> <span class="text-slate-400">(${escapeHtml(h.class_label || 'Class')})</span></div>
+            <div class="font-mono text-emerald-400">${escapeHtml(h.date)} ${escapeHtml(h.time)}</div>
+          </div>
+        `).join('')
+        : `<div class="text-slate-500 italic">No attendance records yet.</div>`;
+    }
+
+    // --- Session & Subjects/Classes Loading ---
+    async function loadSubjectsAndClassesForSession() {
+      const [subRes, ovRes] = await Promise.all([apiFetch('/api/subjects'), apiFetch('/api/teacher/overview')]);
+      const subData = await subRes.json();
+      const ovData = await ovRes.json();
+
+      if (subData.success) {
+        allSubjectsList = subData.subjects || [];
+        const sessSub = document.getElementById('session-subject-select');
+        sessSub.innerHTML = allSubjectsList.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('') || `<option value="General">General</option>`;
+
+        const tickerSub = document.getElementById('ticker-subject-filter');
+        tickerSub.innerHTML = `<option value="All">All Subjects</option>` + allSubjectsList.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+        const monthlySub = document.getElementById('monthly-subject-picker');
+        monthlySub.innerHTML = `<option value="All">All Subjects</option>` + allSubjectsList.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+
+        const manSub = document.getElementById('manual-subject-select');
+        manSub.innerHTML = allSubjectsList.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      }
+
+      if (ovData.success) {
+        const clsSel = document.getElementById('session-class-select');
+        const classes = ovData.assigned_classes || [];
+        clsSel.innerHTML = (currentUser.role === 'admin' ? `<option value="All Classes">All Classes</option>` : '') +
+          classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (!clsSel.innerHTML) clsSel.innerHTML = `<option value="All Classes">All Classes</option>`;
+
+        const ttSel = document.getElementById('session-timetable-select');
+        const tt = ovData.timetable || [];
+        ttSel.innerHTML = `<option value="">Manual / Ad-hoc Session</option>` +
+          tt.map(t => `<option value="${t.id}" data-class="${escapeHtml(t.class_label)}" data-subject="${escapeHtml(t.subject_name)}">${escapeHtml(t.day_of_week)} ${escapeHtml(t.start_time)} • ${escapeHtml(t.subject_name)} (${escapeHtml(t.class_label)})</option>`).join('');
+      }
+    }
+
+    function applyTimetableSlotSelection() {
+      const sel = document.getElementById('session-timetable-select');
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt || !opt.value) return;
+      const cls = opt.getAttribute('data-class');
+      const sub = opt.getAttribute('data-subject');
+      if (cls) document.getElementById('session-class-select').value = cls;
+      if (sub) document.getElementById('session-subject-select').value = sub;
+    }
+
+    async function loadSessionStatus() {
+      try {
+        const res = await apiFetch('/api/session/status');
+        const data = await res.json();
+        if (data.success && data.session) updateSessionUI(data.session);
+      } catch (_) {}
+    }
+
+    function updateSessionUI(session) {
+      currentSession = session;
+      const badge = document.getElementById('session-status-badge');
+      const dot = document.getElementById('session-dot');
+      const text = document.getElementById('session-text');
+      const timerWrap = document.getElementById('session-timer-wrap');
+      const bStart = document.getElementById('btn-session-start');
+      const bPause = document.getElementById('btn-session-pause');
+      const bResume = document.getElementById('btn-session-resume');
+      const bStop = document.getElementById('btn-session-stop');
+
+      const st = session.status || (session.is_recording ? 'active' : 'stopped');
+      bStart.classList.toggle('hidden', st === 'active' || st === 'paused');
+      bPause.classList.toggle('hidden', st !== 'active');
+      bResume.classList.toggle('hidden', st !== 'paused');
+      bStop.classList.toggle('hidden', st === 'stopped');
+
+      if (st === 'active') {
+        badge.className = "flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-rose-500/10 text-rose-400 border-rose-500/30";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 pulse-dot mr-2";
+        text.innerText = `RECORDING | ${session.class_label || ''} • ${session.subject}`;
+        timerWrap.classList.remove('hidden'); timerWrap.classList.add('flex');
+        startRecordingTimer(session.started_at);
+      } else if (st === 'paused') {
+        badge.className = "flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-amber-500/10 text-amber-400 border-amber-500/30";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 mr-2";
+        text.innerText = `PAUSED | ${session.subject}`;
+      } else {
+        badge.className = "flex items-center px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-slate-800 text-slate-300 border-slate-700";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-slate-500 mr-2";
+        text.innerText = `STANDBY (STOPPED)`;
+        timerWrap.classList.add('hidden'); timerWrap.classList.remove('flex');
+        if (recordingTimerInterval) { clearInterval(recordingTimerInterval); recordingTimerInterval = null; }
+      }
+    }
+
+    function startRecordingTimer(startedAtStr) {
+      if (recordingTimerInterval) clearInterval(recordingTimerInterval);
+      const timerEl = document.getElementById('session-timer');
+      const startTime = startedAtStr ? new Date(startedAtStr.replace(' ', 'T')).getTime() : Date.now();
+      function tick() {
+        const diff = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
+        const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+        const s = String(diff % 60).padStart(2, '0');
+        timerEl.innerText = `${h}:${m}:${s}`;
+      }
+      tick();
+      recordingTimerInterval = setInterval(tick, 1000);
+    }
+
+    async function controlAttendanceSession(action, ttId = null) {
+      const payload = {
+        action,
+        subject: document.getElementById('session-subject-select')?.value || 'General',
+        class_label: document.getElementById('session-class-select')?.value || 'All Classes',
+        timetable_id: ttId || document.getElementById('session-timetable-select')?.value || null,
+        camera_source: currentMode === 'laptop' ? 'Browser Webcam' : 'Campus Gateway / CCTV',
+      };
+      const res = await apiFetch('/api/session/toggle', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        updateSessionUI(data.session);
+        showToast(`Session ${action}ed: ${data.session.subject}`, 'success');
+      } else {
+        showToast(data.error || 'Failed to update session', 'error');
+      }
+    }
+
+    // --- Camera Mode Switching (Single-Owner Lifecycle) ---
+    async function setCameraMode(mode) {
+      const cctvImg = document.getElementById('cctv-stream-img');
+      const laptopContainer = document.getElementById('laptop-webcam-container');
+      const btnCctv = document.getElementById('btn-mode-cctv');
+      const btnLaptop = document.getElementById('btn-mode-laptop');
+      const label = document.getElementById('current-stream-label');
+      document.getElementById('monitor-error-banner').classList.add('hidden');
+
+      if (mode === 'cctv') {
+        stopLaptopWebcam();
+        await apiFetch('/api/camera/release', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ owner: 'browser_monitor', resume_mode: 'backend_monitor' })
+        }).catch(() => {});
+        currentMode = 'cctv';
+        laptopContainer.classList.add('hidden');
+        cctvImg.classList.remove('hidden');
+        cctvImg.src = '/video_feed?' + Date.now();
+        btnCctv.className = "px-3 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white transition";
+        btnLaptop.className = "px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 transition";
+        label.innerText = "Campus Gateway / Server CCTV Stream";
+      } else {
+        currentMode = 'laptop';
+        cctvImg.classList.add('hidden');
+        cctvImg.src = '';
+        laptopContainer.classList.remove('hidden');
+        btnLaptop.className = "px-3 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white transition";
+        btnCctv.className = "px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 transition";
+        label.innerText = "Browser Webcam (HTTPS AI Stream)";
+        await startLaptopWebcam();
+      }
+    }
+
+    function refreshStream() {
+      if (currentMode === 'cctv') document.getElementById('cctv-stream-img').src = '/video_feed?' + Date.now();
+      else startLaptopWebcam();
+    }
+
+    async function startLaptopWebcam() {
+      const video = document.getElementById('laptop-video');
+      const annotatedImg = document.getElementById('laptop-annotated-img');
+      const placeholder = document.getElementById('laptop-idle-placeholder');
+      const errBanner = document.getElementById('monitor-error-banner');
+      const errText = document.getElementById('monitor-error-text');
+      const statusText = document.getElementById('stream-status-text');
+
+      stopLaptopWebcam();
+      const myGen = ++laptopSessionGen;
+
+      try {
+        const acqRes = await apiFetch('/api/camera/acquire', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ owner: 'browser_monitor', timeout: 5.0 })
+        });
+        const acqData = await acqRes.json();
+        if (!acqData.success) throw new Error(acqData.error || 'Could not acquire camera lock.');
+        if (myGen !== laptopSessionGen || currentMode !== 'laptop') return;
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Browser webcam requires HTTPS or localhost.');
+        }
+
+        laptopStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false
+        });
+        if (myGen !== laptopSessionGen || currentMode !== 'laptop') {
+          laptopStream.getTracks().forEach(t => t.stop()); laptopStream = null; return;
+        }
+
+        video.srcObject = laptopStream;
+        await new Promise(r => { if (video.readyState >= 1) return r(); video.onloadedmetadata = r; });
+        await video.play();
+        if (placeholder) placeholder.classList.add('hidden');
+        annotatedImg.classList.remove('hidden');
+
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        const ctx = canvas.getContext('2d');
+        laptopLoopActive = true;
+        statusText.innerText = 'BROWSER WEBCAM ACTIVE';
+
+        const loop = async () => {
+          if (!laptopLoopActive || myGen !== laptopSessionGen || currentMode !== 'laptop') return;
+          if (video.readyState >= 2 && video.videoWidth > 0) {
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+            try {
+              const res = await apiFetch('/api/recognize_frame', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: dataUrl, camera_name: 'Browser Webcam' })
+              });
+              const data = await res.json();
+              if (laptopLoopActive && myGen === laptopSessionGen && data.annotated_image) annotatedImg.src = data.annotated_image;
+            } catch (_) {}
+          }
+          if (laptopLoopActive && myGen === laptopSessionGen) setTimeout(loop, 150);
+        };
+        loop();
+      } catch (err) {
+        const info = classifyBrowserMediaError(err);
+        errText.innerText = `${info.title}: ${info.message}`;
+        errBanner.classList.remove('hidden');
+        stopLaptopWebcam();
+      }
+    }
+
+    function stopLaptopWebcam() {
+      laptopLoopActive = false;
+      laptopSessionGen++;
+      if (laptopStream) { laptopStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} }); laptopStream = null; }
+      const video = document.getElementById('laptop-video');
+      if (video) { video.pause(); video.srcObject = null; }
+      const img = document.getElementById('laptop-annotated-img');
+      if (img) { img.src = ''; img.classList.add('hidden'); }
+      const ph = document.getElementById('laptop-idle-placeholder');
+      if (ph) ph.classList.remove('hidden');
+    }
+
+    // --- Admin Academics, Approvals, Gateways & Users ---
+    async function loadAdminAcademics() {
+      const [tRes, dRes, cRes, sRes, aRes, ttRes] = await Promise.all([
+        apiFetch('/api/admin/teachers'), apiFetch('/api/admin/departments'),
+        apiFetch('/api/admin/classes'), apiFetch('/api/admin/subjects'),
+        apiFetch('/api/admin/assignments'), apiFetch('/api/admin/timetable')
+      ]);
+      const [tData, dData, cData, sData, aData, ttData] = await Promise.all([
+        tRes.json(), dRes.json(), cRes.json(), sRes.json(), aRes.json(), ttRes.json()
+      ]);
+
+      const tList = document.getElementById('admin-teachers-list');
+      const teachers = tData.teachers || [];
+      tList.innerHTML = teachers.length ? teachers.map(t => {
+        const stBadge = t.approval_status === 'pending'
+          ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">PENDING APPROVAL</span>`
+          : (t.approval_status === 'approved'
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">APPROVED</span>`
+            : `<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">REJECTED</span>`);
+        const actions = t.approval_status === 'pending'
+          ? `<button onclick="reviewTeacher(${t.id}, 'approve')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">Approve</button>
+             <button onclick="reviewTeacher(${t.id}, 'reject')" class="px-2.5 py-1 rounded bg-rose-600 text-white font-bold">Reject</button>`
+          : (t.approval_status === 'rejected' ? `<button onclick="reviewTeacher(${t.id}, 'approve')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">Approve</button>` : '');
+        return `
+          <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl flex flex-wrap items-center justify-between gap-2">
+            <div><strong class="text-white">${escapeHtml(t.full_name)}</strong> (${escapeHtml(t.employee_id)}) • ${escapeHtml(t.department)} • <span class="text-slate-400">${escapeHtml(t.email)}</span></div>
+            <div class="flex items-center gap-2">${stBadge} ${actions}</div>
+          </div>`;
+      }).join('') : `<div class="text-slate-500">No teachers registered yet.</div>`;
+
+      const approvedTeachers = teachers.filter(t => t.approval_status === 'approved');
+      const tOpts = approvedTeachers.map(t => `<option value="${t.id}">${escapeHtml(t.full_name)} (${escapeHtml(t.employee_id)})</option>`).join('');
+      document.getElementById('assign-teacher-select').innerHTML = tOpts;
+      document.getElementById('tt-teacher-select').innerHTML = tOpts;
+
+      document.getElementById('admin-depts-list').innerHTML = (dData.departments || []).map(d => `<span class="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-slate-300">${escapeHtml(d.name)}</span>`).join('');
+      document.getElementById('admin-subjects-list').innerHTML = (sData.subjects || []).map(s => `<span class="px-2 py-1 rounded bg-slate-950 border border-slate-800 text-slate-300">${escapeHtml(s.name)}</span>`).join('');
+      document.getElementById('admin-classes-list').innerHTML = (cData.classes || []).map(c => `<div class="p-1.5 bg-slate-950 border border-slate-800 rounded text-slate-300">${escapeHtml(c.name)}</div>`).join('');
+
+      const cOpts = (cData.classes || []).map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      const sOpts = (sData.subjects || []).map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
+      document.getElementById('assign-class-select').innerHTML = cOpts;
+      document.getElementById('tt-class-select').innerHTML = cOpts;
+      document.getElementById('assign-subject-select').innerHTML = sOpts;
+      document.getElementById('tt-subject-select').innerHTML = sOpts;
+
+      document.getElementById('admin-assignments-list').innerHTML = (aData.assignments || []).map(a => `
+        <div class="p-2 bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-between">
+          <span><strong>${escapeHtml(a.teacher_name)}</strong> → ${escapeHtml(a.class_label)} • <span class="text-indigo-400">${escapeHtml(a.subject_name)}</span></span>
+          <button onclick="adminDeleteAssignment(${a.id})" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `).join('');
+
+      document.getElementById('admin-timetable-list').innerHTML = (ttData.timetable || []).map(t => `
+        <div class="p-2 bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-between">
+          <span>${escapeHtml(t.day_of_week)} ${escapeHtml(t.start_time)}-${escapeHtml(t.end_time)} • <strong>${escapeHtml(t.subject_name)}</strong> (${escapeHtml(t.class_label)}) — ${escapeHtml(t.teacher_name || '')}</span>
+          <button onclick="adminDeleteTimetable(${t.id})" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `).join('');
+    }
+
+    async function reviewTeacher(id, action) {
+      const res = await apiFetch(`/api/admin/teachers/${id}/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await res.json();
+      showToast(data.success ? `Teacher ${data.status}!` : data.error, data.success ? 'success' : 'error');
+      loadAdminAcademics();
+      updateDashboardStats();
+    }
+
+    async function submitAdminAddTeacher(e) {
+      e.preventDefault();
+      const res = await apiFetch('/api/admin/teachers', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: document.getElementById('adm-tch-name').value.trim(),
+          employee_id: document.getElementById('adm-tch-empid').value.trim(),
+          email: document.getElementById('adm-tch-email').value.trim(),
+          phone: document.getElementById('adm-tch-phone').value.trim(),
+          department: document.getElementById('adm-tch-dept').value,
+          password: document.getElementById('adm-tch-pw').value
+        })
+      });
+      const data = await res.json();
+      if (data.success) { showToast('Teacher created & approved.', 'success'); closeModal('modal-admin-add-teacher'); e.target.reset(); loadAdminAcademics(); }
+      else showToast(data.error, 'error');
+    }
+
+    async function adminAddDepartment(e) {
+      e.preventDefault();
+      const res = await apiFetch('/api/admin/departments', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: document.getElementById('new-dept-name').value, code: document.getElementById('new-dept-code').value })
+      });
+      const data = await res.json();
+      showToast(data.success ? 'Department added.' : data.error, data.success ? 'success' : 'error');
+      if (data.success) { e.target.reset(); loadAdminAcademics(); loadPublicMetadata(); }
+    }
+
+    async function adminAddSubject(e) {
+      e.preventDefault();
+      const res = await apiFetch('/api/admin/subjects', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: document.getElementById('new-subj-name').value, code: document.getElementById('new-subj-code').value })
+      });
+      const data = await res.json();
+      showToast(data.success ? 'Subject added.' : data.error, data.success ? 'success' : 'error');
+      if (data.success) { e.target.reset(); loadAdminAcademics(); loadSubjectsAndClassesForSession(); }
+    }
+
+    async function adminAddClass(e) {
+      e.preventDefault();
+      const res = await apiFetch('/api/admin/classes', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('new-class-name').value,
+          department: document.getElementById('new-class-dept').value,
+          semester: document.getElementById('new-class-sem').value,
+          division: document.getElementById('new-class-div').value
+        })
+      });
+      const data = await res.json();
+      showToast(data.success ? 'Class added.' : data.error, data.success ? 'success' : 'error');
+      if (data.success) { e.target.reset(); loadAdminAcademics(); loadSubjectsAndClassesForSession(); }
+    }
+
+    async function adminAssignTeacher(e) {
+      e.preventDefault();
+      const res = await apiFetch('/api/admin/assignments', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          teacher_id: document.getElementById('assign-teacher-select').value,
+          class_label: document.getElementById('assign-class-select').value,
+          subject_name: document.getElementById('assign-subject-select').value
+        })
+      });
+      const data = await res.json();
+      showToast(data.success ? 'Assigned!' : data.error, data.success ? 'success' : 'error');
+      if (data.success) loadAdminAcademics();
+    }
+
+    async function adminDeleteAssignment(id) {
+      await apiFetch(`/api/admin/assignments/${id}`, { method: 'DELETE' });
+      loadAdminAcademics();
+    }
+
+    async function adminAddTimetable(e) {
+      e.preventDefault();
+      const res = await apiFetch('/api/admin/timetable', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          teacher_id: document.getElementById('tt-teacher-select').value,
+          class_label: document.getElementById('tt-class-select').value,
+          subject_name: document.getElementById('tt-subject-select').value,
+          day_of_week: document.getElementById('tt-day-select').value,
+          start_time: document.getElementById('tt-start').value,
+          end_time: document.getElementById('tt-end').value,
+          room: document.getElementById('tt-room').value
+        })
+      });
+      const data = await res.json();
+      showToast(data.success ? 'Timetable slot added.' : data.error, data.success ? 'success' : 'error');
+      if (data.success) loadAdminAcademics();
+    }
+
+    async function adminDeleteTimetable(id) {
+      await apiFetch(`/api/admin/timetable/${id}`, { method: 'DELETE' });
+      loadAdminAcademics();
+    }
+
+    // --- Dashboard Stats, Ticker, Students, Enrollment, Reports, Settings ---
+    async function updateDashboardStats() {
+      try {
+        const res = await apiFetch('/api/dashboard/stats');
+        const data = await res.json();
+        if (data.success && data.stats) {
+          const s = data.stats;
+          document.getElementById('stat-total-students').innerText = s.total_students ?? 0;
+          document.getElementById('stat-present-today').innerText = s.present_today ?? 0;
+          document.getElementById('stat-attendance-rate').innerText = (s.attendance_rate ?? 0) + '%';
+          document.getElementById('stat-4-value').innerText = s.pending_teachers ?? 0;
+        }
+      } catch (_) {}
+    }
+
+    async function updateRecentAttendance() {
+      const subjectFilter = document.getElementById('ticker-subject-filter')?.value || 'All';
+      const dateFilter = document.getElementById('ticker-date-filter')?.value || '';
+      try {
+        let url = '/api/attendance/recent';
+        if (dateFilter || (subjectFilter && subjectFilter !== 'All')) {
+          const params = new URLSearchParams();
+          if (dateFilter) params.append('date', dateFilter);
+          if (subjectFilter && subjectFilter !== 'All') params.append('subject', subjectFilter);
+          url = `/api/attendance/logs?${params.toString()}`;
+        }
+        const res = await apiFetch(url);
+        const data = await res.json();
+        const container = document.getElementById('attendance-ticker-list');
+        if (data.success && data.logs) {
+          document.getElementById('ticker-count').innerText = data.logs.length;
+          container.innerHTML = data.logs.length ? data.logs.map(log => `
+            <div class="p-2.5 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between">
+              <div>
+                <h4 class="font-bold text-xs text-white">${escapeHtml(log.student_name)}</h4>
+                <p class="text-[10px] text-slate-400 font-mono">${escapeHtml(log.student_id)} • ${escapeHtml(log.subject || 'General')}</p>
+              </div>
+              <div class="text-right font-mono"><span class="text-[11px] text-emerald-400 font-bold">${escapeHtml(log.time)}</span><span class="block text-[9px] text-slate-500">${escapeHtml(log.date)}</span></div>
+            </div>
+          `).join('') : `<div class="text-center py-8 text-slate-500 text-xs">No attendance events yet.</div>`;
+        }
+      } catch (_) {}
+    }
+
+    async function loadStudentsTable() {
+      const search = document.getElementById('student-search-input').value;
+      const dept = document.getElementById('student-dept-filter').value;
+      const tbody = document.getElementById('students-table-body');
+      const params = new URLSearchParams();
+      if (search) params.append('search', search);
+      if (dept && dept !== 'All') params.append('department', dept);
+
+      const res = await apiFetch(`/api/students?${params.toString()}`);
+      const data = await res.json();
+      if (data.success && data.students) {
+        allStudentsCache = data.students;
+        tbody.innerHTML = data.students.length ? data.students.map(s => {
+          const badge = s.is_trained
+            ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${s.sample_count || 0} samples • Trained</span>`
+            : `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">${s.sample_count || 0} samples • Pending</span>`;
+          const adminBtns = currentUser?.role === 'admin'
+            ? `<button onclick="openEditStudentModal('${escapeHtml(s.student_id)}')" class="text-slate-400 hover:text-indigo-400 mr-2"><i class="fa-solid fa-pen-to-square"></i></button>
+               <button onclick="deleteStudentRecord('${escapeHtml(s.student_id)}', '${escapeHtml(s.name)}')" class="text-slate-400 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>`
+            : '<span class="text-[10px] text-slate-500">View</span>';
+          return `
+            <tr class="hover:bg-slate-800/40">
+              <td class="py-3 px-4 font-mono font-bold text-indigo-400">${escapeHtml(s.student_id)}</td>
+              <td class="py-3 px-4 font-semibold text-white">${escapeHtml(s.name)}</td>
+              <td class="py-3 px-4">${escapeHtml(s.department)}</td>
+              <td class="py-3 px-4 text-xs">${escapeHtml(s.year)} (${escapeHtml(s.division)}) • ${escapeHtml(s.semester || 'Sem 1')}</td>
+              <td class="py-3 px-4 text-xs">${escapeHtml(s.subjects || 'General')}</td>
+              <td class="py-3 px-4 text-center">${badge}</td>
+              <td class="py-3 px-4 text-right">${adminBtns}</td>
+            </tr>`;
+        }).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-500">No students found.</td></tr>`;
+      }
+    }
+
+    function openEditStudentModal(sid) {
+      const s = allStudentsCache.find(x => x.student_id === sid);
+      if (!s) return;
+      document.getElementById('edit-student-id').value = s.student_id;
+      document.getElementById('edit-student-name').value = s.name || '';
+      document.getElementById('edit-student-dept').value = s.department || 'Computer Science';
+      document.getElementById('edit-student-sem').value = String(s.semester || 'Sem 1').startsWith('Sem') ? s.semester : `Sem ${s.semester}`;
+      document.getElementById('edit-student-subjects').value = s.subjects || '';
+      openModal('modal-edit-student');
+    }
+
+    async function submitEditStudent(e) {
+      e.preventDefault();
+      const sid = document.getElementById('edit-student-id').value;
+      const res = await apiFetch(`/api/students/${encodeURIComponent(sid)}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('edit-student-name').value.trim(),
+          department: document.getElementById('edit-student-dept').value,
+          semester: document.getElementById('edit-student-sem').value,
+          subjects: document.getElementById('edit-student-subjects').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (data.success) { showToast('Student updated.', 'success'); closeModal('modal-edit-student'); loadStudentsTable(); }
+      else showToast(data.error, 'error');
+    }
+
+    async function deleteStudentRecord(sid, name) {
+      if (!confirm(`Delete student '${name}' (${sid})?`)) return;
+      const res = await apiFetch(`/api/students/${encodeURIComponent(sid)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) { showToast('Student deleted.', 'success'); loadStudentsTable(); updateDashboardStats(); }
+    }
+
+    async function retrainModelNow() {
+      const res = await apiFetch('/api/train', { method: 'POST' });
+      const data = await res.json();
+      showToast(data.success ? `Model trained (${data.total_images} images).` : (data.message || data.error), data.success ? 'success' : 'warning');
+      loadStudentsTable();
+    }
+
+    // --- Enrollment Camera & 5-Snap ---
+    function renderEnrollSubjectCheckboxes() {
+      const c = document.getElementById('enroll-subjects-list');
+      const list = allSubjectsList.filter(s => s !== 'General');
+      c.innerHTML = list.map(s => `<label class="inline-flex items-center space-x-1.5 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs"><input type="checkbox" name="enroll-subject" value="${escapeHtml(s)}" /><span>${escapeHtml(s)}</span></label>`).join('');
+    }
+
+    function updateEnrollCameraButtons() {
+      const bCam = document.getElementById('btn-start-enroll-cam');
+      const bSnap = document.getElementById('btn-snap-enroll');
+      const bAuto = document.getElementById('btn-autocapture-enroll');
+      if (enrollStarting) {
+        bCam.disabled = true; bCam.innerText = 'Starting...'; bSnap.disabled = true; bAuto.disabled = true;
+      } else if (enrollCamActive) {
+        bCam.disabled = false; bCam.innerHTML = `<i class="fa-solid fa-stop mr-1.5"></i> Stop Cam`;
+        bSnap.disabled = !enrollCamReady || burstInProgress;
+        bAuto.disabled = !enrollCamReady || burstInProgress;
+      } else {
+        bCam.disabled = false; bCam.innerHTML = `<i class="fa-solid fa-play mr-1.5 text-indigo-400"></i> Start Cam`;
+        bSnap.disabled = true; bAuto.disabled = true;
+      }
+    }
+
+    async function openEnrollStudentModal() {
+      enrollmentResumeMode = currentMode;
+      enrollModalOpen = true;
+      duplicateIdBlocked = false;
+      retakeIndex = null; burstCancelled = false; burstInProgress = false;
+      if (currentMode === 'laptop') stopLaptopWebcam();
+      document.getElementById('enroll-form').reset();
+      document.getElementById('enroll-id-feedback').classList.add('hidden');
+      document.getElementById('enroll-form-error').classList.add('hidden');
+      document.getElementById('enroll-cam-error').classList.add('hidden');
+      capturedSamples = [];
+      renderEnrollSubjectCheckboxes();
+      renderThumbnails();
+      updateEnrollCameraButtons();
+      openModal('modal-enroll');
+    }
+
+    async function toggleEnrollCamera() {
+      if (enrollStarting) return;
+      if (enrollCamActive) await stopEnrollCamera(false);
+      else await startEnrollCamera();
+    }
+
+    async function handleEnrollSourceChange() {
+      enrollCamSource = document.getElementById('enroll-cam-source').value;
+      if (enrollCamActive) { await stopEnrollCamera(false); await startEnrollCamera(); }
+    }
+
+    async function startEnrollCamera() {
+      if (enrollStarting) return;
+      enrollStarting = true; enrollCamReady = false;
+      document.getElementById('enroll-cam-error').classList.add('hidden');
+      updateEnrollCameraButtons();
+
+      const video = document.getElementById('enroll-webcam');
+      const backendImg = document.getElementById('enroll-backend-img');
+      const placeholder = document.getElementById('enroll-webcam-placeholder');
+      const guide = document.getElementById('enroll-guide-overlay');
+      enrollCamSource = document.getElementById('enroll-cam-source').value || 'browser';
+
+      try {
+        stopLaptopWebcam();
+        await cleanupLocalEnrollTracks();
+
+        if (enrollCamSource === 'backend') {
+          const acq = await (await apiFetch('/api/camera/acquire', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ owner: 'backend_enroll', timeout: 5.0 }) })).json();
+          if (!acq.success) throw { custom: true, title: acq.error_code || 'Backend Camera Error', message: acq.error };
+          video.classList.add('hidden');
+          backendImg.src = `/api/enroll/video_feed?${Date.now()}`;
+          backendImg.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          guide.classList.remove('hidden');
+          enrollCamActive = true; enrollCamReady = true;
+        } else {
+          const acq = await (await apiFetch('/api/camera/acquire', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ owner: 'browser_enroll', timeout: 5.0 }) })).json();
+          if (!acq.success) throw { custom: true, title: 'Camera Busy', message: acq.error };
+          if (!navigator.mediaDevices?.getUserMedia) throw new Error('Browser webcam requires HTTPS or localhost.');
+          enrollStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false });
+          video.srcObject = enrollStream;
+          await new Promise(r => { if (video.readyState >= 1 && video.videoWidth > 0) return r(); video.onloadedmetadata = r; });
+          await video.play();
+          backendImg.classList.add('hidden'); backendImg.src = '';
+          video.classList.remove('hidden'); placeholder.classList.add('hidden'); guide.classList.remove('hidden');
+          enrollCamActive = true; enrollCamReady = true;
+        }
+      } catch (err) {
+        await cleanupLocalEnrollTracks();
+        enrollCamActive = false; enrollCamReady = false;
+        const info = err?.custom ? err : classifyBrowserMediaError(err);
+        document.getElementById('enroll-cam-error-title').innerText = info.title;
+        document.getElementById('enroll-cam-error-msg').innerText = info.message;
+        document.getElementById('enroll-cam-error').classList.remove('hidden');
+        await releaseEnrollToBackend(false);
+      } finally {
+        enrollStarting = false;
+        updateEnrollCameraButtons();
+      }
+    }
+
+    async function cleanupLocalEnrollTracks() {
+      if (enrollStream) { enrollStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} }); enrollStream = null; }
+      const v = document.getElementById('enroll-webcam');
+      if (v) { v.pause(); v.srcObject = null; v.classList.add('hidden'); }
+      const b = document.getElementById('enroll-backend-img');
+      if (b) { b.src = ''; b.classList.add('hidden'); }
+    }
+
+    async function releaseEnrollToBackend(resumeMonitor = false) {
+      const owner = enrollCamSource === 'backend' ? 'backend_enroll' : 'browser_enroll';
+      const resume_mode = resumeMonitor ? (enrollmentResumeMode === 'laptop' ? 'browser_monitor' : 'backend_monitor') : 'backend_monitor';
+      await apiFetch('/api/camera/release', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ owner, resume_mode }) }).catch(() => {});
+    }
+
+    async function stopEnrollCamera() {
+      burstCancelled = true; enrollCamActive = false; enrollCamReady = false;
+      await cleanupLocalEnrollTracks();
+      document.getElementById('enroll-webcam-placeholder').classList.remove('hidden');
+      document.getElementById('enroll-guide-overlay').classList.add('hidden');
+      document.getElementById('enroll-countdown-overlay').classList.add('hidden');
+      updateEnrollCameraButtons();
+    }
+
+    async function finishEnrollmentCameraLifecycle() {
+      await stopEnrollCamera();
+      await releaseEnrollToBackend(true);
+      if (currentUser && currentUser.role !== 'student') {
+        if (enrollmentResumeMode === 'cctv') await setCameraMode('cctv');
+      }
+    }
+
+    function triggerFlash() {
+      const f = document.getElementById('enroll-flash');
+      if (!f) return;
+      f.classList.remove('hidden'); f.style.opacity = '0.85';
+      setTimeout(() => { f.style.opacity = '0'; setTimeout(() => f.classList.add('hidden'), 120); }, 70);
+    }
+
+    async function takeSnapshotDataUrl() {
+      if (!enrollCamActive || !enrollCamReady) return null;
+      if (enrollCamSource === 'backend') {
+        const res = await (await apiFetch('/api/enroll/snapshot', { method: 'POST' })).json();
+        return res.success ? res.image : null;
+      }
+      const v = document.getElementById('enroll-webcam');
+      if (!v || !v.videoWidth) return null;
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0);
+      return c.toDataURL('image/jpeg', 0.88);
+    }
+
+    async function captureEnrollSample() {
+      const url = await takeSnapshotDataUrl();
+      if (!url) return;
+      triggerFlash();
+      if (retakeIndex !== null && retakeIndex < capturedSamples.length) {
+        capturedSamples[retakeIndex] = url; cancelRetakeMode();
+      } else capturedSamples.push(url);
+      renderThumbnails();
+    }
+
+    async function startAutoBurstCapture() {
+      if (!enrollCamActive || !enrollCamReady || burstInProgress) return;
+      const overlay = document.getElementById('enroll-countdown-overlay');
+      const numEl = document.getElementById('enroll-countdown-number');
+      burstInProgress = true; burstCancelled = false; cancelRetakeMode(); updateEnrollCameraButtons();
+      try {
+        overlay.classList.remove('hidden');
+        for (let c = 3; c >= 1; c--) {
+          if (burstCancelled || !enrollModalOpen) return;
+          numEl.innerText = c;
+          await new Promise(r => setTimeout(r, 650));
+        }
+        overlay.classList.add('hidden');
+        if (capturedSamples.length >= requiredSamples) capturedSamples = [];
+        const need = Math.max(1, requiredSamples - capturedSamples.length);
+        for (let i = 0; i < need; i++) {
+          if (burstCancelled || !enrollModalOpen) return;
+          const s = await takeSnapshotDataUrl();
+          if (s) { triggerFlash(); capturedSamples.push(s); renderThumbnails(); }
+          if (i < need - 1) await new Promise(r => setTimeout(r, 550));
+        }
+      } finally {
+        overlay.classList.add('hidden'); burstInProgress = false; updateEnrollCameraButtons();
+      }
+    }
+
+    function startRetakeSample(i) {
+      if (enrollCamActive && enrollCamReady) { retakeIndex = i; captureEnrollSample(); }
+      else { retakeIndex = i; document.getElementById('enroll-retake-num').innerText = i + 1; document.getElementById('enroll-retake-banner').classList.remove('hidden'); }
+    }
+    function cancelRetakeMode() { retakeIndex = null; document.getElementById('enroll-retake-banner').classList.add('hidden'); }
+    function previewSampleModal(i) {
+      document.getElementById('preview-sample-title').innerText = `Sample #${i + 1}`;
+      document.getElementById('preview-sample-img').src = capturedSamples[i];
+      document.getElementById('btn-preview-retake').onclick = () => { closeModal('modal-sample-preview'); startRetakeSample(i); };
+      document.getElementById('btn-preview-delete').onclick = () => { closeModal('modal-sample-preview'); removeSample(i); };
+      openModal('modal-sample-preview');
+    }
+    function removeSample(i) { capturedSamples.splice(i, 1); renderThumbnails(); }
+    function clearAllSamples() { capturedSamples = []; renderThumbnails(); }
+
+    function renderThumbnails() {
+      const c = document.getElementById('enroll-thumbnails');
+      const total = capturedSamples.length;
+      document.getElementById('enroll-required-label').innerText = requiredSamples;
+      document.getElementById('enroll-sample-count').innerText = `${total} / ${requiredSamples} samples captured`;
+      const bar = document.getElementById('enroll-progress-bar');
+      bar.style.width = `${Math.min(100, Math.round((total / requiredSamples) * 100))}%`;
+      bar.className = total >= requiredSamples ? 'bg-emerald-500 h-1.5 rounded-full transition-all' : 'bg-indigo-500 h-1.5 rounded-full transition-all';
+      c.innerHTML = total ? capturedSamples.map((src, idx) => `
+        <div class="relative w-16 h-16 flex-shrink-0 rounded-lg border border-indigo-500/70 overflow-hidden bg-black">
+          <img src="${src}" onclick="previewSampleModal(${idx})" class="w-full h-full object-cover cursor-pointer" />
+          <button type="button" onclick="startRetakeSample(${idx})" class="absolute bottom-0.5 right-0.5 w-4 h-4 bg-amber-600 text-white rounded text-[9px]"><i class="fa-solid fa-rotate-right"></i></button>
+          <button type="button" onclick="removeSample(${idx})" class="absolute top-0.5 right-0.5 w-4 h-4 bg-rose-600 text-white rounded-full text-[10px]">&times;</button>
+        </div>`).join('') : `<span class="text-xs text-slate-500 italic">No samples yet.</span>`;
+    }
+
+    function handlePhotoUpload(input) {
+      Array.from(input.files || []).forEach(file => {
+        const r = new FileReader();
+        r.onload = e => { capturedSamples.push(e.target.result); renderThumbnails(); };
+        r.readAsDataURL(file);
+      });
+      input.value = '';
+    }
+
+    function scheduleDuplicateCheck() { clearTimeout(dupCheckTimer); dupCheckTimer = setTimeout(checkDuplicateStudentId, 350); }
+    async function checkDuplicateStudentId() {
+      const sid = document.getElementById('enroll-id').value.trim();
+      const fb = document.getElementById('enroll-id-feedback');
+      if (!sid) { fb.classList.add('hidden'); duplicateIdBlocked = false; return false; }
+      const data = await (await apiFetch(`/api/students/check_id/${encodeURIComponent(sid)}`)).json();
+      duplicateIdBlocked = !!data.exists;
+      fb.innerText = data.exists ? `Duplicate ID: Already registered to ${data.name}` : `ID '${sid}' available.`;
+      fb.className = `text-[11px] mt-1 font-medium ${data.exists ? 'text-rose-400' : 'text-emerald-400'}`;
+      fb.classList.remove('hidden');
+      return duplicateIdBlocked;
+    }
+
+    async function submitStudentEnrollment(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('enroll-form-error'); errEl.classList.add('hidden');
+      if (await checkDuplicateStudentId()) { errEl.innerText = 'Duplicate Student ID.'; errEl.classList.remove('hidden'); return; }
+      if (capturedSamples.length < requiredSamples) { errEl.innerText = `Capture at least ${requiredSamples} samples.`; errEl.classList.remove('hidden'); return; }
+      const subjects = Array.from(document.querySelectorAll('input[name="enroll-subject"]:checked')).map(x => x.value);
+      const res = await apiFetch('/api/students', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          student_id: document.getElementById('enroll-id').value.trim(),
+          name: document.getElementById('enroll-name').value.trim(),
+          department: document.getElementById('enroll-dept').value,
+          semester: document.getElementById('enroll-semester').value,
+          year: document.getElementById('enroll-year').value,
+          division: document.getElementById('enroll-div').value,
+          subjects, photos: capturedSamples
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message, 'success');
+        await closeModal('modal-enroll');
+        loadStudentsTable(); updateDashboardStats();
+      } else { errEl.innerText = data.error; errEl.classList.remove('hidden'); }
+    }
+
+    // --- Reports, History, Flush & Settings ---
+    async function loadMonthlySummary() {
+      const picker = document.getElementById('monthly-picker');
+      if (!picker.value) { const n = new Date(); picker.value = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`; }
+      const subject = document.getElementById('monthly-subject-picker')?.value || 'All';
+      const params = new URLSearchParams({ month_year: picker.value });
+      if (subject !== 'All') params.append('subject', subject);
+      const data = await (await apiFetch(`/api/attendance/monthly_summary?${params}`)).json();
+      const tbody = document.getElementById('monthly-table-body');
+      if (data.success && data.summary) {
+        const s = data.summary;
+        document.getElementById('month-stat-days').innerText = s.working_days;
+        let g = 0, w = 0, d = 0;
+        tbody.innerHTML = s.students.length ? s.students.map(it => {
+          if (it.status === 'Warning') w++; else if (it.status === 'Defaulter') d++; else g++;
+          return `<tr><td class="py-2.5 px-4 font-mono text-indigo-400">${escapeHtml(it.student_id)}</td><td class="py-2.5 px-4 text-white">${escapeHtml(it.name)}</td><td class="py-2.5 px-4">${escapeHtml(it.department)}</td><td class="py-2.5 px-4 text-center">${escapeHtml(it.subject)}</td><td class="py-2.5 px-4 text-center">${it.total_days}</td><td class="py-2.5 px-4 text-center text-emerald-400 font-bold">${it.present_days}</td><td class="py-2.5 px-4 text-center">${it.absent_days}</td><td class="py-2.5 px-4 text-right font-bold">${it.attendance_percentage}%</td><td class="py-2.5 px-4 text-center">${escapeHtml(it.status)}</td></tr>`;
+        }).join('') : `<tr><td colspan="9" class="py-8 text-center text-slate-500">No records.</td></tr>`;
+        document.getElementById('month-stat-good').innerText = g;
+        document.getElementById('month-stat-warning').innerText = w;
+        document.getElementById('month-stat-defaulter').innerText = d;
+      }
+      const arch = await (await apiFetch('/api/attendance/archives')).json();
+      document.getElementById('archives-container').innerHTML = (arch.archives || []).length
+        ? arch.archives.slice(0, 10).map(a => `<div class="p-2 bg-slate-950 border border-slate-800 rounded flex justify-between"><span>${escapeHtml(a.month_year)} • ${escapeHtml(a.student_name)} (${escapeHtml(a.subject)})</span><span class="font-mono text-indigo-400">${a.attendance_percentage}%</span></div>`).join('')
+        : `<span class="text-slate-500 italic">No archives flushed yet.</span>`;
+    }
+
+    async function loadAttendanceHistory() {
+      const d = document.getElementById('history-date-filter')?.value || '';
+      const sub = document.getElementById('monthly-subject-picker')?.value || 'All';
+      const p = new URLSearchParams();
+      if (d) p.append('date', d);
+      if (sub !== 'All') p.append('subject', sub);
+      const data = await (await apiFetch(`/api/attendance/logs?${p}`)).json();
+      document.getElementById('history-logs-list').innerHTML = (data.logs || []).length
+        ? data.logs.map(l => `<div class="p-2 bg-slate-950 border border-slate-800 rounded-lg flex justify-between"><span><strong>${escapeHtml(l.student_name)}</strong> (${escapeHtml(l.student_id)}) • ${escapeHtml(l.subject)}</span><span class="font-mono text-emerald-400">${escapeHtml(l.date)} ${escapeHtml(l.time)}</span></div>`).join('')
+        : `<div class="text-slate-500 italic">No logs found for selected filter.</div>`;
+    }
+
+    function downloadExcelReport() {
+      const m = document.getElementById('monthly-picker').value || '';
+      const s = document.getElementById('monthly-subject-picker')?.value || 'All';
+      const p = new URLSearchParams({ month_year: m });
+      if (s !== 'All') p.append('subject', s);
+      window.location.href = `/api/attendance/export_excel?${p}`;
+    }
+
+    async function confirmFlushData() {
+      if (!confirm('Flush attendance records older than 30 days into archives?')) return;
+      const data = await (await apiFetch('/api/attendance/flush_month', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ retention_days: 30 }) })).json();
+      showToast(data.success ? `Flushed ${data.deleted_records} records.` : 'Flush error', data.success ? 'success' : 'error');
+      loadMonthlySummary(); updateDashboardStats();
+    }
+
+    async function loadSettingsAndAdminTools() {
+      const [sRes, gRes, uRes] = await Promise.all([apiFetch('/api/settings'), apiFetch('/api/cameras'), apiFetch('/api/admin/users')]);
+      const [sData, gData, uData] = await Promise.all([sRes.json(), gRes.json(), uRes.json()]);
+      document.getElementById('setting-camera-url').value = sData.camera_url || '0';
+      document.getElementById('setting-camera-name').value = sData.camera_name || 'Primary CCTV';
+      document.getElementById('setting-cooldown').value = sData.cooldown_seconds || '60';
+      document.getElementById('setting-retention').value = sData.flush_retention_days || '30';
+      document.getElementById('setting-threshold').value = sData.confidence_threshold || '0.68';
+      document.getElementById('setting-required-samples').value = sData.required_samples || '5';
+      document.getElementById('settings-cam-state').innerText = cloudMode ? 'Cloud Mode' : (sData.camera_status?.state || 'Ready');
+
+      document.getElementById('admin-gateways-list').innerHTML = (gData.cameras || []).map(g => `
+        <div class="p-2 bg-slate-950 border border-slate-800 rounded flex justify-between">
+          <span><strong>${escapeHtml(g.name)}</strong> (${escapeHtml(g.location)} • ${escapeHtml(g.source_type)})</span>
+          <span class="text-emerald-400 font-mono">${escapeHtml(g.status)}</span>
+        </div>`).join('');
+
+      document.getElementById('admin-users-list').innerHTML = (uData.users || []).map(u => `
+        <div class="p-2 bg-slate-950 border border-slate-800 rounded flex items-center justify-between gap-2">
+          <span><strong>${escapeHtml(u.full_name || u.username)}</strong> (${escapeHtml(u.role)}) • <span class="text-slate-400">${escapeHtml(u.email)}</span></span>
+          <button onclick="toggleUserStatus(${u.id}, '${u.status === 'active' ? 'disabled' : 'active'}')" class="px-2 py-0.5 rounded text-[10px] font-bold ${u.status === 'active' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${escapeHtml(u.status)}</button>
+        </div>`).join('');
+    }
+
+    async function toggleUserStatus(uid, nextStatus) {
+      const data = await (await apiFetch(`/api/admin/users/${uid}/status`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: nextStatus }) })).json();
+      showToast(data.success ? 'User status updated.' : data.error, data.success ? 'success' : 'error');
+      loadSettingsAndAdminTools();
+    }
+
+    async function adminAddGateway(e) {
+      e.preventDefault();
+      const data = await (await apiFetch('/api/admin/cameras', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: document.getElementById('gw-name').value.trim(), location: document.getElementById('gw-loc').value.trim(), source_type: 'campus_agent' })
+      })).json();
+      if (data.success) {
+        const b = document.getElementById('gw-token-banner');
+        b.innerText = `Gateway Token (save now, shown once): ${data.gateway_token}`;
+        b.classList.remove('hidden');
+        e.target.reset();
+        loadSettingsAndAdminTools();
+      } else showToast(data.error, 'error');
+    }
+
+    async function testCameraConnection() {
+      const res = await apiFetch('/api/camera/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ camera_url: document.getElementById('setting-camera-url').value.trim() }) });
+      const data = await res.json();
+      const el = document.getElementById('settings-cam-test-result');
+      el.className = `mt-2 p-2 rounded-lg border ${data.success ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-rose-500/10 border-rose-500/30 text-rose-300'}`;
+      el.innerText = data.success ? data.message : `[${data.error_code}] ${data.error}`;
+      el.classList.remove('hidden');
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      const res = await apiFetch('/api/settings', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          camera_url: document.getElementById('setting-camera-url').value.trim(),
+          camera_name: document.getElementById('setting-camera-name').value.trim(),
+          cooldown_seconds: parseInt(document.getElementById('setting-cooldown').value, 10),
+          flush_retention_days: parseInt(document.getElementById('setting-retention').value, 10),
+          confidence_threshold: parseFloat(document.getElementById('setting-threshold').value),
+          required_samples: parseInt(document.getElementById('setting-required-samples').value, 10)
+        })
+      });
+      const data = await res.json();
+      showToast(data.success ? 'Settings saved.' : data.error, data.success ? 'success' : 'error');
+    }
+
+    async function openManualCheckinModal() {
+      const data = await (await apiFetch('/api/students')).json();
+      if (!data.students?.length) { showToast('No students available.', 'warning'); return; }
+      document.getElementById('manual-student-select').innerHTML = data.students.map(s => `<option value="${escapeHtml(s.student_id)}">${escapeHtml(s.name)} (${escapeHtml(s.student_id)})</option>`).join('');
+      openModal('modal-manual-checkin');
+    }
+
+    async function submitManualCheckin() {
+      const data = await (await apiFetch('/api/attendance/mark_manual', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ student_id: document.getElementById('manual-student-select').value, subject: document.getElementById('manual-subject-select').value })
+      })).json();
+      if (data.success) { closeModal('modal-manual-checkin'); updateRecentAttendance(); updateDashboardStats(); showToast('Marked present.', 'success'); }
+      else showToast(data.error, 'error');
+    }
+
+    window.addEventListener('beforeunload', () => {
+      try {
+        stopLaptopWebcam();
+        if (enrollStream) enrollStream.getTracks().forEach(t => t.stop());
+      } catch (_) {}
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadPublicMetadata();
+      try {
+        const res = await apiFetch('/api/auth/me');
+        const data = await res.json();
+        csrfToken = data.csrf_token || '';
+        currentUser = data.authenticated ? data.user : null;
+      } catch (_) { currentUser = null; }
+      await renderAuthenticatedState();
+    });
+  </script>
+</body>
+</html>

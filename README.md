@@ -1,6 +1,14 @@
 # Smart AI CCTV Attendance System & Monthly Excel Flusher
 
+> **Project Submission:** Built and iteratively improved for the **Emergent Software Engineering (SWE) Internship Assessment**.
+
 A production-ready, full-stack facial recognition attendance management system designed for CCTV camera streams and laptop webcam operation, featuring user authentication, student management database, real-time bounding box AI recognition, and automated 1-month attendance flushing with Excel percentage calculation.
+
+---
+
+## 📌 Problem Statement
+
+Manual classroom attendance wastes lecture time, allows proxy attendance, and makes monthly compliance reporting slow and error-prone. Deploying an automated AI CCTV system on real campuses introduces four constraints: heavy deep-learning models overload low-cost servers, ephemeral cloud containers lose enrolled face datasets on restart, private LAN RTSP cameras cannot be reached directly from cloud hosts, and unbounded logs degrade database performance. To solve this, I built a lightweight OpenCV LBPH attendance platform with database-backed face hydration, dual SQLite/PostgreSQL support, a secure LAN CCTV gateway agent with browser webcam fallback, role-based access control, and an automated 30-day Excel attendance flusher.
 
 ---
 
